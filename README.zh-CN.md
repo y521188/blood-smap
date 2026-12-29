@@ -1,21 +1,23 @@
-# Blood Source Map · 0.4.0
+# Blood Source Map · 0.4.1
 
 用两份带 Source Map 的 JS / CSS 构建，查看体积变化、重复依赖和引入链。Node 24，无运行时 npm 依赖。本地试用版，未发布到 npm。包内含 Blood 源码和五个原生程序。Windows x64、Linux x64 和 ARM64、macOS 15+ 的 Apple Silicon 和 Intel 会按平台自动选择。Linux 使用静态 musl。其他架构自动走 Node 可移植实现。可设 `SMAP_BIN` 选择自行编译的兼容引擎。使用 `--portable` 强制走 Node。
 
 ## 快速试用
 
-解压 smap-native.zip 后进入解压目录。下面的演示只分析内置文件，生成一个可离线打开的 HTML 和一个适合 PR 的 Markdown。
+克隆仓库后进入项目目录。下面的演示只分析内置文件，生成一个可离线打开的 HTML 和一个适合 PR 的 Markdown。
 
 ```sh
+git clone https://github.com/y521188/blood-smap.git
+cd blood-smap
 node smoke.cjs
 node verify-platform.cjs
 node smap.cjs example/current --before example/base --brotli --sources --html review.html --markdown review.md
 ```
 
-也可以把本地 npm 包装入项目，然后分析自己的 dist。基线目录与当前目录各自包含完整的构建文件及配套 map。
+也可以下载[本地 npm 包](https://github.com/y521188/blood-smap/raw/main/blood-smap-local-0.4.1.tgz)并装入项目，然后分析自己的 dist。基线目录与当前目录各自包含完整的构建文件及配套 map。
 
 ```sh
-npm install --save-dev ./blood-smap-local-0.4.0.tgz
+npm install --save-dev ./blood-smap-local-0.4.1.tgz
 npx --no-install smap dist --before baseline --require-maps --json review.json --markdown review.md --max-growth 20480
 ```
 
@@ -68,7 +70,7 @@ export default { plugins: [rollupGraph()] };
 
 ## 核心与平台
 
-默认模式只请求来源字节数。压缩或覆盖率需要生成代码的区间。深层追踪与源码行展示按需解析完整 map。报告的 engine 字段标识实际使用的引擎。使用 `--require-native` 可要求必须使用原生引擎，缺少原生文件将终止。Windows 与 Linux x64 已运行验证，Linux ARM64 通过 QEMU 验证。macOS 两个架构已验 Mach-O 架构、系统库和入口，尚未在真实 Mac 上执行。Apple Silicon 为 ad-hoc 签名，未公证。macOS 和 Linux 建议优先安装 .tgz 包以保留可执行权限。
+默认模式只请求来源字节数。压缩或覆盖率需要生成代码的区间。深层追踪与源码行展示按需解析完整 map。报告的 engine 字段标识实际使用的引擎。使用 `--require-native` 可要求必须使用原生引擎，缺少原生文件将终止。Windows 与 Linux x64 已运行验证，Linux ARM64 通过 QEMU 验证。[GitHub Actions](https://github.com/y521188/blood-smap/actions/workflows/native.yml) 在两种 Mac 上安装压缩包并强制启用原生引擎，对照 Node 版检查 65 个分块的完整结果。Apple Silicon 为 ad-hoc 签名，未公证。macOS 和 Linux 建议优先安装 .tgz 包以保留可执行权限。
 
 ## 多分块加速
 

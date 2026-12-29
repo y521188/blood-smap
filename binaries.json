@@ -6,7 +6,7 @@
   },
   "smap-darwin-arm64": {
     "bytes": 350528,
-    "sha256": "80bea9daae47626166d0d080c07191148f3efc3d7634c65bfe7d15dfcbc28978",
+    "sha256": "78487746d27a6e5542e0d63e2108b1ee78010d34af5c43e7dbb1613164f0c41a",
     "format": "Mach-O",
     "minimum": "15.0",
     "libraries": [
@@ -20,7 +20,7 @@
   },
   "smap-darwin-x64": {
     "bytes": 330919,
-    "sha256": "82f4642734277d9c0ce99518ccfecc8126400e07e95bb474758bf6e8f2d9d58c",
+    "sha256": "50909570390d0fbd9616c704867dac3c4e514e6a7f94f668a4f3cdea2c03aa43",
     "format": "Mach-O",
     "minimum": "15.0",
     "libraries": [

@@ -8,10 +8,19 @@ def apple(b,arm):
     magic,cpu,sub,kind,count,size,flags,res=at('<8I',b,0)
     assert magic==0xfeedfacf and cpu==(0x100000c if arm else 0x1000007) and kind==2
     offset=32;cmds=[];libs=[];entry=None;sig=None;minimum=0
+    tls={}
     for i in range(count):
         c,n=at('<II',b,offset)
         assert n>=8 and offset+n<=32+size
         cmds.append(c)
+        if c==0x19:  # LC_SEGMENT_64
+            sections=at('<I',b,offset+64)[0]
+            assert 72+80*sections<=n
+            for j in range(sections):
+                pos=offset+72+80*j
+                section=b[pos:pos+16].split(b'\0')[0]
+                if section in (b'__thread_data',b'__thread_bss'):
+                    tls[section]=at('<Q',b,pos+32)[0]
         if c==0x80000028:entry=at('<Q',b,offset+8)[0]
         if c==0xc:
             start=offset+at('<I',b,offset+8)[0]
@@ -22,6 +31,8 @@ def apple(b,arm):
         offset+=n
     assert entry and entry<len(b) and libs and offset==32+size
     assert minimum==15<<16, minimum
+    # Blood's runtime uses aligned SIMD stores into the per-thread copy.
+    assert len(tls)==2 and all(addr%16==0 for addr in tls.values()), tls
     signature=None
     if sig:
         pos,n=sig

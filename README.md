@@ -18,10 +18,10 @@ cd blood-smap
 node smap.cjs example/current --before example/base --html review.html --markdown review.md
 ```
 
-Open `review.html` in your browser. The report works offline. To run the CLI in another project, install the [versioned npm archive](https://github.com/y521188/blood-smap/raw/main/blood-smap-local-0.4.0.tgz) from this repository.
+Open `review.html` in your browser. The report works offline. To run the CLI in another project, install the [versioned npm archive](https://github.com/y521188/blood-smap/raw/main/blood-smap-local-0.4.1.tgz) from this repository.
 
 ```sh
-npm install --save-dev ./blood-smap-local-0.4.0.tgz
+npm install --save-dev ./blood-smap-local-0.4.1.tgz
 npx --no-install smap dist --before baseline --require-maps --max-growth 20480 --markdown review.md
 ```
 
@@ -55,11 +55,11 @@ node ci.test.cjs
 The feature tests generate the fixtures used by the CI tests. The latter mock GitHub comments. To validate the packaged CLI against a pinned public build, run the following in a fresh checkout.
 
 ```sh
-npm install --prefix packed --offline --no-audit --no-fund --ignore-scripts ./blood-smap-local-0.4.0.tgz
+npm install --prefix packed --offline --no-audit --no-fund --ignore-scripts ./blood-smap-local-0.4.1.tgz
 python3 test/fetch-example.py .work/draw
 node test/macos.cjs packed/node_modules/blood-smap-local .work/draw local
 ```
 
 The fixture downloader checks the archive digest and extracts only JS/map pairs. It never executes the downloaded JavaScript. [The macOS workflow](.github/workflows/native.yml) also verifies the host CPU and compares the full output with portable mode.
 
-To build a local executable, install [Blood](https://github.com/anomalyco/blood) 0.0.25, run `blood build smap.main -o ../smap-engine` inside `engine`, and point `SMAP_BIN` at that file. [cross.py](cross.py) uses Blood and Zig 0.15.2 to rebuild the Linux and macOS targets. [Third-party notices](notices) are included.
+To build a local executable, install [Blood](https://github.com/anomalyco/blood) 0.0.25, run `blood build smap.main -o ../smap-engine` inside `engine`, and point `SMAP_BIN` at that file. [cross.py](cross.py) uses Blood and Zig 0.15.2 to rebuild the Linux and macOS targets. For macOS, use this script to align thread-local data in the Blood runtime before linking. Run `python3 pack.py` to verify binaries and rebuild the archive. [Third-party notices](notices) are included.

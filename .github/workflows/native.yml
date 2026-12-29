@@ -1,6 +1,12 @@
 name: Native macOS tests
 on:
   workflow_dispatch:
+    inputs:
+      apple_runner:
+        description: Apple Silicon runner
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-15]
   push:
     branches: [main]
     paths:
@@ -16,14 +22,14 @@ permissions:
 
 jobs:
   mac:
-    name: macOS 15 · ${{ matrix.cpu }}
+    name: ${{ matrix.runner }} · ${{ matrix.cpu }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: ${{ inputs.apple_runner || 'macos-26' }}
             cpu: arm64
           - runner: macos-15-intel
             cpu: x64
@@ -41,7 +47,7 @@ jobs:
           uname -m
           node --version
           mkdir packed
-          npm install --prefix packed --offline --ignore-scripts --no-fund --no-audit ./blood-smap-local-0.4.0.tgz
+          npm install --prefix packed --offline --ignore-scripts --no-fund --no-audit ./blood-smap-local-0.4.1.tgz
           cd packed/node_modules/blood-smap-local
           binary=bin/smap-darwin-${{ matrix.cpu }}
           test -x "$binary"
