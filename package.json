@@ -1,0 +1,42 @@
+{
+  "name": "blood-smap-local",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Offline JS and CSS source-map analyzer and build comparison",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "smap.cjs",
+  "bin": {
+    "smap": "smap.cjs"
+  },
+  "files": [
+    "smap.cjs",
+    "ci.cjs",
+    "insights.cjs",
+    "graph.cjs",
+    "decode.cjs",
+    "maps.cjs",
+    "metrics.cjs",
+    "trace.cjs",
+    "report.html",
+    "README.md",
+    "example",
+    "action.yml",
+    "engine",
+    "smoke.cjs",
+    "bin",
+    "notices",
+    "binaries.json",
+    "verify-platform.cjs",
+    "compress.cjs",
+    "platform.cjs"
+  ],
+  "exports": {
+    ".": "./smap.cjs",
+    "./graph": "./graph.cjs"
+  },
+  "scripts": {
+    "test": "node smoke.cjs && node verify-platform.cjs"
+  }
+}

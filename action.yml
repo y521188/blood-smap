@@ -1,0 +1,34 @@
+name: Source Map build comparison
+description: Compare two local build directories and write a GitHub job summary
+inputs:
+  current:
+    description: Current JS and CSS output folder
+    required: true
+  before:
+    description: Baseline output folder
+    required: true
+  max-growth:
+    description: Optional raw byte growth budget
+    required: false
+  graph:
+    description: Optional bundler dependency graph
+    required: false
+  comment:
+    description: Post one comment on this same-repository PR
+    required: false
+    default: 'false'
+  token:
+    description: Token with pull requests write permission for optional comments
+    required: false
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SMAP_CURRENT: ${{ inputs.current }}
+        SMAP_BASE: ${{ inputs.before }}
+        SMAP_MAX: ${{ inputs.max-growth }}
+        SMAP_GRAPH: ${{ inputs.graph }}
+        SMAP_COMMENT: ${{ inputs.comment }}
+        SMAP_TOKEN: ${{ inputs.token }}
+      run: node "$GITHUB_ACTION_PATH/ci.cjs"

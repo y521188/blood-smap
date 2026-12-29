@@ -1,0 +1,196 @@
+namespace smap
+
+@derive(Copy)
+priv struct Invalid {}
+@derive(Copy)
+priv struct Unsorted {}
+@derive(Copy)
+priv struct Mismatch {}
+@derive(std.Json)
+priv struct Report {
+    sources: Vec<Option<str>>, bytes: Vec<u64>, total: u64,
+    newline: u64, prefix: u64, unmapped: u64, segments: u64,
+    reordered: bool, sections: u64, runs: Vec<u64>,
+}
+@derive(Copy)
+priv struct Point { column: u64, owner: i64, order: u64 }
+priv fn digit(c: u8) -> u64 fails { Invalid } {
+    if c >= 'A' && c <= 'Z' { return c.to_u64()-65 }
+    if c >= 'a' && c <= 'z' { return c.to_u64()-71 }
+    if c >= '0' && c <= '9' { return c.to_u64()+4 }
+    if c == '+' { return 62 }
+    if c == '/' { return 63 }
+    fail Invalid {}
+}
+priv fn vlq(m: str, mut pos: u64) -> i64 fails { Invalid } {
+    let factor: u64 = 1
+    let v: u64 = 0
+    while pos < m.len() {
+        let d = digit(m.byte(pos))?
+        pos += 1
+        v += (d % 32)*factor
+        if d < 32 {
+            if v > 4294967295 { fail Invalid {} }
+            if v == 1 { return -2147483648 }
+            let x = (v/2).to_i64()
+            if v % 2 == 1 { return -x }
+            return x
+        }
+        if factor >= 1073741824 { fail Invalid {} }
+        factor *= 32
+    }
+    fail Invalid {}
+}
+// UTF-16 generated positions count pairs. Intervals are billed in UTF-8 bytes.
+priv fn advance(s: str, at: u64, units: u64) -> u64 fails { Invalid } {
+    let p = at
+    let n: u64 = 0
+    while n < units {
+        if p >= s.len() { fail Invalid {} }
+        let b = s.byte(p)
+        if b == '\r' || b == '\n' { fail Invalid {} }
+        if b < 128 { p += 1 }
+        else if b < 224 { p += 2 }
+        else if b < 240 { p += 3 }
+        else { p += 4; n += 1 }
+        n += 1
+    }
+    if n != units { fail Invalid {} }
+    p
+}
+// Triples are [start byte, end byte, source index]. Gaps are not charged to a source.
+priv fn span(mut runs: Vec<u64>, start: u64, end: u64, k: u64) {
+    let n = runs.len()
+    if n >= 3 && runs[n-1] == k && runs[n-2] == start {
+        runs[n-2] = end
+    } else {
+        runs.push(start)
+        runs.push(end)
+        runs.push(k)
+    }
+}
+priv fn account(mut r: Report, idx: i64, start: u64, size: u64, details: bool) {
+    if idx == -2 { r.prefix += size }
+    else if idx == -1 { r.unmapped += size }
+    else {
+        let k = idx.to_u64()
+        if details && size > 0 { span(mut r.runs,start,start+size,k) }
+        let prev = r.bytes[k]
+        r.bytes[k] = prev + size
+    }
+}
+
+priv fn empty(n: u64) -> Report {
+    Report { sources: [], bytes: [], total: n, newline: 0, prefix: 0, unmapped: 0,
+        segments: 0, sections: 0, runs: [], reordered: false }
+}
+
+priv fn label(root: str, path: str) -> str {
+    if root.is_empty() || path.contains("://") || path.starts_with("data:") { return path.clone() }
+    let suffix = if path.starts_with("/") { path[1..path.len()].clone() } else { path.clone() }
+    if root.ends_with("/") { return "$root$suffix" }
+    "$root/$suffix"
+}
+
+priv fn scan(js: str, doc: Flat, reorder: bool, details: bool) -> Report fails { Invalid, Unsorted } {
+    if doc.version != 3 { fail Invalid {} }
+    let r = empty(js.len())
+    let root = if doc.sourceRoot is .Some(x) { x.clone() } else { "" }
+    for path in doc.sources {
+        if path is .Some(s) { r.sources.push(.Some(label(root,s))) }
+        else { r.sources.push(.None) }
+    }
+    r.bytes = Vec.filled(r.sources.len(),0)
+    r.reordered = reorder
+    let names: u64 = 0
+    if doc.names is .Some(values) { names = values.len() }
+    let m = doc.mappings[0..doc.mappings.len()]
+    let p: u64 = 0
+    let j: u64 = 0
+    let source: i64 = 0
+    let original_line: i64 = 0
+    let original_col: i64 = 0
+    let name: i64 = 0
+    let extra = false
+    let row: Vec<Point> = []
+    while p < m.len() || j < js.len() {
+        let owner: i64 = -2
+        let column: i64 = 0
+        while p < m.len() && m.byte(p) != ';' {
+            if extra { fail Invalid {} }
+            let width = vlq(m,mut p)?
+            if reorder {
+                column += width
+                if column < 0 { fail Invalid {} }
+            } else {
+                if width < 0 { fail Unsorted {} }
+                let end = advance(js,j,width.to_u64())?
+                account(mut r,owner,j,end-j,details)
+                j = end
+            }
+            owner = -1
+            if p < m.len() && m.byte(p) != ',' && m.byte(p) != ';' {
+                source += vlq(m,mut p)?
+                original_line += vlq(m,mut p)?
+                original_col += vlq(m,mut p)?
+                if source < 0 || source.to_u64() >= r.sources.len() || original_line < 0 || original_col < 0 {
+                    fail Invalid {}
+                }
+                owner = source
+                if p < m.len() && m.byte(p) != ',' && m.byte(p) != ';' {
+                    name += vlq(m,mut p)?
+                    if name < 0 || name.to_u64() >= names { fail Invalid {} }
+                }
+            }
+            if reorder { row.push(Point { column: column.to_u64(), owner, order: r.segments }) }
+            r.segments += 1
+            if p < m.len() && m.byte(p) != ';' {
+                if m.byte(p) != ',' { fail Invalid {} }
+                p += 1
+                if p == m.len() || m.byte(p) == ';' { fail Invalid {} }
+            }
+        }
+        if reorder {
+            row.sort_by(|a: Point,b: Point| -> std.Ordering {
+                if a.column < b.column || (a.column == b.column && a.order < b.order) { .Less }
+                else if a.column == b.column && a.order == b.order { .Equal }
+                else { .Greater }
+            })
+            owner = -2
+            let at: u64 = 0
+            for item in row {
+                let end = advance(js,j,item.column-at)?
+                account(mut r,owner,j,end-j,details)
+                j = end
+                at = item.column
+                owner = item.owner
+            }
+            row.clear()
+        }
+        let start = j
+        while j < js.len() && js.byte(j) != '\r' && js.byte(j) != '\n' { j += 1 }
+        account(mut r,owner,start,j-start,details)
+        extra = j == js.len()
+        if j < js.len() && js.byte(j) == '\r' { j += 1; r.newline += 1 }
+        if j < js.len() && js.byte(j) == '\n' { j += 1; r.newline += 1 }
+        if p < m.len() { p += 1 }
+    }
+    r
+}
+priv fn flat(js: str, doc: Flat, details: bool) -> Report fails { Invalid } {
+    scan(js,doc,false,details) catch {
+        Unsorted {} => scan(js,doc,true,details) catch { Unsorted {} => fail Invalid {}, _ => ? },
+        _ => ?
+    }
+}
+test "stable sort after negative column delta" {
+    let d = std.json.decode<Flat>("{\"version\":3,\"sources\":[null,\"a\"],\"mappings\":\"EAAA,FCAA\"}")?
+    let r = flat("abcd",d,true)?
+    assert r.reordered && r.bytes[0] == 2 && r.bytes[1] == 2
+}
+test "adjacent mapped slices coalesce but unmapped gaps do not" {
+    let d = std.json.decode<Flat>("{\"version\":3,\"sources\":[\"s\"],\"mappings\":\"AAAA,CAAA,C,CAAA\"}")?
+    let r = flat("a中x😀",d,true)?
+    assert r.runs.len() == 6 && r.runs[0] == 0 && r.runs[1] == 4 && r.runs[3] == 5 && r.runs[4] == 9
+    assert flat("a中x😀",d,false)?.runs.is_empty()
+}

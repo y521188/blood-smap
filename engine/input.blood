@@ -1,0 +1,18 @@
+namespace smap
+
+@derive(std.Json)
+priv struct Flat {
+    version: u64, sources: Vec<Option<str>>, mappings: str,
+    names: Option<Vec<str>>, sourceRoot: Option<str>, file: Option<str>,
+}
+@derive(Copy,std.Json)
+priv struct Offset { line: u64, column: u64 }
+@derive(std.Json)
+priv struct Section { offset: Offset, map: Flat }
+@derive(std.Json)
+priv struct Indexed { version: u64, file: Option<str>, sections: Vec<Section> }
+
+test "absent optional fields and null source" {
+    let doc = std.json.decode<Flat>("{\"version\":3,\"sources\":[null],\"mappings\":\"\"}")?
+    assert doc.names.is_none() && doc.sources[0].is_none()
+}

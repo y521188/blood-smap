@@ -1,0 +1,44 @@
+{
+  "smap-win32-x64.exe": {
+    "bytes": 317440,
+    "sha256": "ef54b015a83ae0219209cabbb842aef61a72d5d7ca7dd78c9ea2cc2768475112",
+    "format": "PE64"
+  },
+  "smap-darwin-arm64": {
+    "bytes": 350528,
+    "sha256": "80bea9daae47626166d0d080c07191148f3efc3d7634c65bfe7d15dfcbc28978",
+    "format": "Mach-O",
+    "minimum": "15.0",
+    "libraries": [
+      "/usr/lib/libSystem.B.dylib"
+    ],
+    "entry": 2308,
+    "signature": {
+      "ad_hoc": true,
+      "verified_pages": 22
+    }
+  },
+  "smap-darwin-x64": {
+    "bytes": 330919,
+    "sha256": "82f4642734277d9c0ce99518ccfecc8126400e07e95bb474758bf6e8f2d9d58c",
+    "format": "Mach-O",
+    "minimum": "15.0",
+    "libraries": [
+      "/usr/lib/libSystem.B.dylib"
+    ],
+    "entry": 2384,
+    "signature": null
+  },
+  "smap-linux-x64": {
+    "bytes": 431792,
+    "sha256": "32c9469d34b69d1fbf2608088da7381f57bde85a5da22322dac3e70c8d660d6b",
+    "format": "ELF64",
+    "static": true
+  },
+  "smap-linux-arm64": {
+    "bytes": 401944,
+    "sha256": "effccc332a2e9547233869242ed97be88a67ee5db0b8393b2537d0fc045d154f",
+    "format": "ELF64",
+    "static": true
+  }
+}

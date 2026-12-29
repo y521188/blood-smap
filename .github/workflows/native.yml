@@ -1,0 +1,65 @@
+name: Native macOS tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "bin/smap-darwin-*"
+      - "engine/**"
+      - "*.cjs"
+      - "test/**"
+      - "*.tgz"
+      - ".github/workflows/native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: macOS 15 · ${{ matrix.cpu }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            cpu: arm64
+          - runner: macos-15-intel
+            cpu: x64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the host and install the packaged CLI offline
+        run: |
+          sw_vers
+          uname -m
+          node --version
+          mkdir packed
+          npm install --prefix packed --offline --ignore-scripts --no-fund --no-audit ./blood-smap-local-0.4.0.tgz
+          cd packed/node_modules/blood-smap-local
+          binary=bin/smap-darwin-${{ matrix.cpu }}
+          test -x "$binary"
+          file "$binary"
+          otool -L "$binary"
+          if [ "${{ matrix.cpu }}" = "arm64" ]; then codesign --verify --verbose "$binary"; fi
+      - name: Native execution, source maps, Unicode and cache invalidation
+        run: |
+          cd packed/node_modules/blood-smap-local
+          node verify-platform.cjs
+          node smap.cjs example/current --before example/base --require-native --deep --sources --gzip --brotli --zstd --html review.html --markdown review.md
+          test -s review.html
+          test -s review.md
+      - name: Test nested maps, dependencies, CI budgets and mocked comments
+        run: |
+          node features.test.cjs
+          node ci.test.cjs
+      - name: Fetch pinned Excalidraw data
+        run: python3 test/fetch-example.py .work/draw
+      - name: Match all 65 chunks and measure three uncached runs
+        run: node test/macos.cjs packed/node_modules/blood-smap-local .work/draw ${{ matrix.cpu }}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Source Map 分析</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--ink:#151f36;--sub:#5c6983;--rule:#dfe4ee;--accent:#4148c8;--warn:#ad3c15}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#141f38;color:#fff}
+nav,main{width:min(1380px,94%);margin:auto}
+nav,.bar,.trail,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{height:60px;font-weight:650;letter-spacing:.02em}nav svg{width:25px}nav b{font-size:16px}nav span{font-size:12px;font-weight:400;color:#b3c0d9;border-left:1px solid #43506a;padding-left:14px}nav small{margin-left:auto;font-weight:400;color:#c6d1eb}
+main{padding:26px 0 44px} h1,h2,p{margin:0} h1{letter-spacing:-.035em;font-size:27px;line-height:1.3;overflow-wrap:anywhere}h2{font-size:17px;letter-spacing:-.02em}
+.sub,small{color:var(--sub);font-size:12px}#byline{margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+.bar,footer{justify-content:space-between}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid var(--rule);border-radius:14px;background:white;margin-top:20px;overflow:hidden}
+.stat{padding:18px 22px;position:relative}.stat+.stat:before{content:"";position:absolute;top:22px;bottom:22px;left:0;border-left:1px solid var(--rule)}
+.stat span{display:block;font-size:12px;color:var(--sub);font-weight:550}.stat strong{display:block;font:650 clamp(20px,2vw,29px)/1.45 "Segoe UI",system-ui;letter-spacing:-.035em}
+.stat small{display:block;overflow-wrap:anywhere}.up{color:#ae3b17}.down{color:#087656}
+.panel{margin-top:18px;padding:20px;border-radius:14px;border:1px solid var(--rule);background:#fff;box-shadow:0 3px 6px #29335904}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}button{border:0;background:transparent;padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4a78ee;outline-offset:2px}
+select,input,.page{background:#fff;border:1px solid #d3dce9;padding:8px 12px;border-radius:8px;font-size:13px;max-width:100%;min-width:0}
+select{max-width:280px;text-overflow:ellipsis}
+input{width:min(260px,100%)}
+.switch{display:flex;gap:4px;padding:4px;background:#eff2f7;border-radius:9px;flex-wrap:wrap}
+.switch button,.trail button{font-size:13px;font-weight:550;padding:6px 12px;border-radius:6px;color:var(--sub)}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1a264b20;color:#3036ae}
+.switch button:hover,.trail button:hover,.page:hover{color:var(--accent)}
+[hidden]{display:none!important}
+.trail{gap:5px;padding:12px 0;color:#7b859d;min-height:42px}
+.trail button{color:var(--accent);padding:0 2px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trail button:last-child{color:var(--ink)}
+.trail small{margin-left:auto}
+#map{position:relative;height:clamp(340px,44vh,550px);background:#f0f3f8;border-radius:9px;overflow:hidden}
+.tile{position:absolute;border:2px solid white;border-radius:7px;overflow:hidden;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-width:0;transition:filter .1s}
+.tile:hover,.tile:focus-visible{filter:brightness(.91);box-shadow:inset 0 0 0 2px #202c63;z-index:2}
+.tile b,.tile span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile b{letter-spacing:-.02em}.tile span{font-size:12px;opacity:.86}
+.legend{margin-top:12px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.legend span{display:inline-flex;gap:7px;align-items:center;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px}
+#tip{position:fixed;z-index:10;max-width:min(360px,85vw);background:#13203a;color:white;box-shadow:0 6px 20px #03092132;border-radius:9px;padding:12px 15px;pointer-events:none;font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
+#detail{margin-top:13px;padding:13px 15px;overflow-wrap:anywhere;background:#f0f3ff;border-radius:8px;color:#2b3975}
+#detail button{float:right;font-size:18px;line-height:1.1;margin-left:10px}
+.scroll{overflow:auto;margin:14px -20px 0}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:13px}
+td,th{padding:11px 20px;border-bottom:1px solid #e7ecf3;text-align:right;white-space:nowrap}
+th{text-align:right;color:var(--sub);background:#f8f9fc;font-size:12px}td:first-child,th:first-child{text-align:left}
+td:first-child{white-space:normal;overflow-wrap:anywhere;max-width:500px}td:first-child b,td small{display:block}td small{font-size:11px}
+tr:hover td{background:#f5f6ff}
+td:first-child button{text-align:left;color:#253581;overflow-wrap:anywhere;max-width:100%}
+footer{margin-top:16px}.page{font-size:12px;padding:6px 12px}button:disabled{opacity:.4;cursor:default}
+#notes{line-height:1.8;padding:15px 4px;overflow-wrap:anywhere}#alert{margin-top:14px;background:#fff3df;padding:10px;color:#80451b;border-radius:8px}
+@media(max-width:740px){nav small{display:none}main{padding-top:18px}h1{font-size:23px}.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:11px 14px}.stat+.stat:before{display:none}.panel{padding:14px}.scroll{margin-left:-14px;margin-right:-14px}.tools{gap:7px;max-width:100%}.trail small{margin-left:0}.switch button{padding:6px 9px;font-size:12px}#map{height:420px}select{max-width:100%}.legend{gap:6px}.bar>div{max-width:100%}#search{width:100%}}
+#insights{padding:14px 20px}summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+#insights summary span{color:#566989;margin-left:10px;font-weight:400;font-size:13px}
+#checks{max-height:300px;overflow:auto;margin-top:10px}
+.check{border-top:1px solid var(--rule);padding:10px 0;overflow-wrap:anywhere}
+.check button{color:var(--accent);font-weight:600;text-align:left}
+#detail details{margin-top:10px}#detail .flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}
+.flow code{font:12px/1.8 Consolas,monospace;background:white;padding:3px 8px;border-radius:5px;max-width:100%;overflow-wrap:anywhere}
+pre{font:13px/1.65 Consolas,monospace;padding:8px 0;background:#172439;color:#b4c2d8;max-height:340px;overflow:auto;tab-size:2;border-radius:8px}
+pre span{display:block;padding-right:12px;min-width:100%;width:max-content}pre em{display:inline-block;width:6em;text-align:right;margin-right:14px;font-style:normal;color:#8ca0bd;user-select:none}
+pre .retained{background:#15504e;color:#cbffee;border-left:3px solid #49e1ac}
+</style></head>
+<body>
+<header><nav><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="15" height="26" rx="3" fill="#a3abff"/><rect x="17" width="9" height="15" rx="2" fill="#72d5ca"/><rect x="17" y="17" width="9" height="9" rx="2" fill="#fff"/></svg><b>Source Map</b><span>构建分析</span><small>离线报告</small></nav></header>
+<main>
+<div class="bar"><div><h1 id="title"></h1><p id="byline" class="sub"></p></div><select id="bundle" aria-label="按分块筛选"></select></div>
+<div id="alert" hidden></div><section class="stats" aria-label="构建概览"></section>
+<details id="insights" class="panel" hidden><summary>依赖检查<span id="score"></span></summary><div id="checks"></div></details>
+<section class="panel">
+<div class="bar"><h2>来源分布</h2><div class="switch" id="modes" role="group" aria-label="视图"></div></div>
+<div class="trail" id="crumbs"></div><div id="map"></div>
+<div class="legend"><small id="explain"></small><div class="tools" id="legend"></div></div>
+<div id="detail" hidden></div>
+</section>
+<section class="panel">
+<div class="bar"><h2 id="listTitle">文件明细</h2><div class="tools"><button class="page" id="reset">重置</button><input id="search" type="search" placeholder="搜索来源文件或路径" aria-label="搜索来源文件或路径"></div></div>
+<div class="scroll"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+<footer><small id="count"></small><div class="tools"><button class="page" id="prev">上一页</button><span id="number" class="sub"></span><button class="page" id="next">下一页</button></div></footer>
+</section>
+<div id="notes" class="sub"></div>
+</main>
+<div id="tip" hidden></div>
+<script>
+'use strict';
+const data=/*__REPORT__*/null;
+const $=q=>document.querySelector(q);
+function el(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
+function action(text,fn,cls){const node=el('button',text,cls);node.onclick=fn;return node}
+const fmt=n=>n==null?'—':n.toLocaleString('en-US');
+const signed=n=>n==null?'—':(n>0?'+':'')+fmt(n);
+function size(n){
+ if(n==null)return '—';
+ const a=Math.abs(n),k=a>=1000000?1000000:a>=1000?1000:1;
+ return (n/k).toFixed(k===1?0:2)+(k===1?' B':k===1000?' KB':' MB');
+}
+const ratio=(n,d)=>n==null||!d?'—':n<d&&n/d>=.9995?'>99.9%':n>0&&n/d<.0005?'<0.1%':(100*n/d).toFixed(1)+'%';
+const signClass=n=>n>0?'up':n<0?'down':'';
+let mode='raw',prefix='',rows=[],agg=[],sort='raw',direction=-1,page=0,common='';
+const limit=25;
+const defs={raw:'原始体积',gzip:'独立 gzip',brotli:'独立 Brotli',zstd:'独立 Zstd',used:'执行覆盖率',delta:'版本变化'};
+function available(k){return k==='raw'||['gzip','brotli','zstd'].includes(k)&&data[k]!=null||k==='used'&&data.used!=null||k==='delta'&&data.diff&&!$('#bundle').value}
+function card(label,value,caption,cls){const a=el('div',null,'stat');a.append(el('span',label),el('strong',value,cls),el('small',caption));$('.stats').append(a)}
+function stats(){
+ const b=$('#bundle').value?data.bundles[Number($('#bundle').value)]:data;
+ $('.stats').replaceChildren();
+ card('产物总体积',size(b.total),fmt(b.total)+' B');
+ for(const [k,label] of [['brotli','Brotli'],['zstd','Zstd']])if(b[k]!=null)card('整包 '+label,size(b[k]),'减少 '+ratio(b.total-b[k],b.total));
+ if(b.gzip!=null)card('整包 gzip',size(b.gzip),'减少 '+ratio(b.total-b.gzip,b.total));
+ card('已归因',ratio(b.mapped,b.total),size(b.unassigned)+' 未归因');
+ if(data.used!=null)card('执行覆盖率',ratio(b.used,b.measured??b.mapped),b.used==null?'未采样':size(b.used)+' 已执行');
+ if(data.diff&&b===data)card('版本净变化',signed(data.diff.total)+' B',data.diff.gzip==null?'对比 '+data.diff.label:'gzip '+signed(data.diff.gzip)+' B',signClass(data.diff.total));
+ if(b.gzip==null&&b.used==null)card('来源文件',fmt(agg.length),'按解析后的路径汇总');
+}
+function collect(){
+ const grouped=new Map();
+ const blank=path=>({path,raw:0,brotli:0,zstd:0,entries:[],gzip:data.gzip==null?null:0,used:null,measured:0,delta:0,count:0});
+ for(const [idx,b] of data.bundles.entries()){
+   if($('#bundle').value!==''&&Number($('#bundle').value)!==idx)continue;
+   for(const item of b.items){
+     if(!grouped.has(item.path))grouped.set(item.path,blank(item.path));
+     const r=grouped.get(item.path);r.raw+=item.raw;r.count++;r.entries.push({item,bundle:b.name});
+     r.brotli+=item.brotli||0;r.zstd+=item.zstd||0;
+     if(item.gzip!=null)r.gzip+=item.gzip;
+     if(item.used!=null){r.used=(r.used??0)+item.used;r.measured+=item.raw;}
+   }
+ }
+ if(available('delta'))for(const ch of data.diff.changes){
+    if(!grouped.has(ch.path))grouped.set(ch.path,blank(ch.path));
+    grouped.get(ch.path).delta=ch.delta;
+ }
+ agg=[...grouped.values()];
+ let first=agg[0]?.path||'';
+ common=first.slice(0,first.lastIndexOf('/')+1);
+ for(const r of agg)while(common&&!r.path.startsWith(common))common=common.slice(0,common.slice(0,-1).lastIndexOf('/')+1);
+ for(const r of agg)r.key=r.path.slice(common.length)||r.path;
+ if(!available(mode))mode='raw';
+ stats();
+}
+function modeValue(r){return mode==='delta'?Math.abs(r.delta):['gzip','brotli','zstd'].includes(mode)?r[mode]:r.raw}
+function caption(r){
+ if(mode==='used')return ratio(r.used,r.measured)+' 已执行';
+ if(mode==='delta')return signed(r.delta)+' B';
+ return size(modeValue(r));
+}
+const palette=[['#bcc5ff','#182a70'],['#a9e0da','#104b4b'],['#eed2ff','#612c84'],['#acd5ff','#13477a'],['#ffe1ad','#794214'],['#bde5c4','#1f5833'],['#ffd0c1','#763628'],['#cbd3e6','#303e61']];
+function colors(r,i){
+ if(mode==='used')return r.used==null||!r.measured?['#e3e6ef','#53627d']:r.used/r.measured<.3?['#ffc6ac','#7a2911']:r.used/r.measured<.7?['#ffe4ac','#765110']:['#97e0cd','#0e4942'];
+ if(mode==='delta')return r.delta>0?['#ffc6ac','#81290b']:r.delta<0?['#9ce1cc','#0b5145']:['#d3dded','#374566'];
+ return palette[i%palette.length];
+}
+function details(r){
+ const box=$('#detail');box.hidden=false;box.replaceChildren();
+ box.append(action('×',()=>box.hidden=true),el('b',r.path),el('div',[fmt(r.raw)+' B','涉及 '+r.count+' 个分块',r.gzip!=null?'独立 gzip '+fmt(r.gzip)+' B':'',r.used!=null?'已执行 '+fmt(r.used)+' / '+fmt(r.measured)+' B':'',available('delta')?'变化 '+signed(r.delta)+' B':''].filter(Boolean).join('　')));
+ for(const {item,bundle} of r.entries){
+   if(!item.previews&&!item.chain&&!item.via&&!data.graph&&r.entries.length===1)continue;
+   const block=el('div',null,'check');
+   block.append(el('b',bundle+'　'+fmt(item.raw)+' B'));
+   if(item.via)block.append(el('div','由二次映射追踪至此 · '+item.via.join(' · ')));
+   if(item.chain){
+     const flow=el('div',null,'flow');
+     for(const id of item.chain){if(flow.childElementCount)flow.append(el('b','→'));flow.append(el('code',id));}
+     block.append(flow);
+   }else if(data.graph)block.append(el('small','未匹配到唯一引入链'));
+   for(const preview of item.previews||[]){
+     const d=el('details');
+     d.append(el('summary','查看源码 · 绿色行有映射到产物的字节'));
+     d.ontoggle=()=>{
+       if(!d.open||d.childElementCount>1)return;
+       const lines=preview.text.split(/\r\n?|\n|\u2028|\u2029/),pre=el('pre');
+       let i=0;
+       const draw=()=>{
+         const end=Math.min(i+400,lines.length);
+         for(;i<end;i++){
+           const s=el('span');s.append(el('em',String(i+1)),document.createTextNode(lines[i]));
+           pre.append(s);
+         }
+         for(const [a,b] of preview.ranges)for(let j=Math.max(1,a,end-399);j<=Math.min(end,b);j++)pre.children[j-1].className='retained';
+         more.hidden=i===lines.length;
+       };
+       const more=action('继续显示',draw,'page');d.append(pre,more);draw();
+     };
+     block.append(d);
+   }
+   box.append(block);
+ }
+}
+function walk(p){prefix=p;page=0;$('#detail').hidden=true;refresh()}
+function crumb(){
+ const c=$('#crumbs');c.replaceChildren(action('全部来源',()=>walk('')));
+ let p='';
+ for(const name of prefix.split('/').slice(0,-1)){
+   p+=name+'/';const dir=p;
+   c.append(el('span','/'),action(name||'∕',()=>walk(dir)));
+ }
+ c.append(el('small',fmt(rows.length)+' 个来源 · 点击目录下钻'));
+}
+function groupsAt(subset,start){
+ const groups=new Map();
+ for(const row of subset){
+    const weight=modeValue(row);if(!weight)continue;
+    const local=row.key.slice(start.length),slashAt=local.indexOf('/');
+    const dir=slashAt>=0,key=dir?local.slice(0,slashAt+1):local;
+    if(!groups.has(key))groups.set(key,{name:key,dir,key:start+key,raw:0,used:null,gzip:0,brotli:0,zstd:0,delta:0,measured:0,weight:0,entries:0,leaf:row});
+    const g=groups.get(key);g.raw+=row.raw;g.gzip+=row.gzip||0;g.brotli+=row.brotli;g.zstd+=row.zstd;g.delta+=row.delta;
+    g.measured+=row.measured;if(row.used!=null)g.used=(g.used??0)+row.used;
+    g.weight+=weight;g.entries++;
+ }
+ return [...groups.values()].sort((a,b)=>b.weight-a.weight);
+}
+function buildTree(){
+ const list=groupsAt(rows,prefix);
+ const total=list.reduce((s,r)=>s+r.weight,0);
+ for(let d=0;d<32&&list[0]?.dir&&list[0].weight>total*.62;d++){
+   const group=list.shift();
+   const children=groupsAt(rows.filter(r=>r.key.startsWith(group.key)),group.key);
+   for(const g of children)list.push(g);
+   list.sort((a,b)=>b.weight-a.weight);
+ }
+ return list;
+}
+// Split near the half-area point along the long side. Avoid losing small files to rounding.
+function layout(list,x,y,w,h,total,put){
+ if(!list.length||!total)return;
+ if(list.length===1){put(list[0],x,y,w,h);return}
+ let mid=1,sum=list[0].weight;
+ while(mid<list.length-1&&Math.abs(sum+list[mid].weight-total/2)<Math.abs(sum-total/2))sum+=list[mid++].weight;
+ const ratio=sum/total;
+ if(w>=h){
+   layout(list.slice(0,mid),x,y,w*ratio,h,sum,put);
+   layout(list.slice(mid),x+w*ratio,y,w*(1-ratio),h,total-sum,put);
+ }else{
+   layout(list.slice(0,mid),x,y,w,h*ratio,sum,put);
+   layout(list.slice(mid),x,y+h*ratio,w,h*(1-ratio),total-sum,put);
+ }
+}
+function paint(){
+ const box=$('#map'),tip=$('#tip'),list=buildTree();tip.hidden=true;box.replaceChildren();
+ const total=list.reduce((a,g)=>a+g.weight,0);
+ if(!total){const msg=el('div','没有匹配的非零来源','sub');msg.style.padding='26px';box.append(msg);return}
+ let i=0;
+ layout(list,0,0,box.clientWidth,box.clientHeight,total,(r,x,y,w,h)=>{
+   if(w<4||h<4)return;
+   const tile=action('',()=>{tip.hidden=true;if(r.dir)walk(r.key);else details(r.leaf)},'tile');
+   const [background,color]=colors(r,i++),text=r.name+'　'+caption(r);
+   tile.setAttribute('aria-label',text);
+   Object.assign(tile.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',background,color,
+      padding:w>100&&h>55?'11px':w>38&&h>22?'4px':'0',fontSize:w>160&&h>96?'17px':'12px'});
+   if(w>35&&h>21)tile.append(el('b',r.name));
+   if(w>75&&h>56)tile.append(el('span',caption(r)));
+   tile.onpointermove=e=>{
+     tip.textContent=(r.dir?r.key:r.leaf.path)+'\n'+caption(r)+'　'+fmt(r.raw)+' B 原始体积'+(r.dir?'\n'+r.entries+' 个来源':'');
+     tip.hidden=false;tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12))+'px';
+     tip.style.top=Math.max(5,Math.min(innerHeight-tip.offsetHeight-8,e.clientY+12))+'px';
+   };
+   tile.onpointerleave=()=>tip.hidden=true;box.append(tile);
+ });
+}
+function table(){
+ const keys=[['path','来源路径'],['raw','原始字节']];
+ if(data.gzip!=null)keys.push(['gzip','独立 gzip · B']);
+ for(const k of ['brotli','zstd'])if(data[k]!=null)keys.push([k,defs[k]+' · B']);
+ if(data.used!=null)keys.push(['used','执行覆盖率']);
+ if(available('delta'))keys.push(['delta','变化 · B']);
+ const head=$('thead tr'),body=$('tbody');head.replaceChildren();body.replaceChildren();
+ for(const [k,label] of keys){
+   const th=el('th');th.append(action(label+(sort===k?(direction===1?' ↑':' ↓'):''),()=>{
+      direction=sort===k?-direction:k==='path'?1:-1;sort=k;page=0;table();
+   }));head.append(th);
+ }
+ const val=r=>sort==='used'?(r.measured?r.used/r.measured:-1):sort==='delta'?Math.abs(r.delta):r[sort];
+ rows.sort((a,b)=>direction*(sort==='path'?a.key.localeCompare(b.key):val(a)-val(b))||a.key.localeCompare(b.key));
+ const pages=Math.max(1,Math.ceil(rows.length/limit));
+ page=Math.min(page,pages-1);
+ for(const r of rows.slice(page*limit,(page+1)*limit)){
+   const tr=el('tr'),td=el('td'),btn=action('',()=>{details(r);$('#detail').scrollIntoView({block:'nearest'})});
+   const idx=r.key.lastIndexOf('/');
+   btn.append(el('b',r.key.slice(idx+1)));if(idx>=0)btn.append(el('small',r.key.slice(0,idx)));
+   btn.title=r.path;td.append(btn);tr.append(td,el('td',fmt(r.raw)));
+   if(data.gzip!=null)tr.append(el('td',fmt(r.gzip)));
+   for(const k of ['brotli','zstd'])if(data[k]!=null)tr.append(el('td',fmt(r[k])));
+   if(data.used!=null)tr.append(el('td',ratio(r.used,r.measured)));
+   if(available('delta'))tr.append(el('td',signed(r.delta),signClass(r.delta)));
+   body.append(tr);
+ }
+ $('#count').textContent=fmt(rows.length)+' 个来源';
+ $('#number').textContent=(page+1)+' / '+pages;
+ $('#prev').disabled=!page;$('#next').disabled=page+1>=pages;
+}
+function refresh(){
+ $('#modes').replaceChildren();
+ for(const [k,label] of Object.entries(defs))if(available(k)){
+   const btn=action(label,()=>{mode=k;sort=k;direction=-1;walk('')});
+   btn.setAttribute('aria-pressed',String(k===mode));$('#modes').append(btn);
+ }
+ const q=$('#search').value.trim().toLowerCase();
+ rows=agg.filter(r=>r.key.startsWith(prefix)&&r.path.toLowerCase().includes(q)&&(mode==='delta'?r.delta!==0:r.raw>0));
+ $('#explain').textContent=({raw:'面积按来源的原始字节计算，颜色区分条目。',brotli:'按来源单独压缩 · Brotli 质量 4。',zstd:'按来源单独压缩 · Zstandard 级别 3。',gzip:'面积按各来源单独压缩后的大小计算，不能相加推算整包体积。',used:'面积表示原始体积，覆盖率按已采样的映射字节计算。',delta:'面积表示各文件变化绝对值之和，目录标注净变化。'})[mode];
+ const legend=$('#legend');legend.replaceChildren();
+ const labels=mode==='used'?[['#ffc6ac','低于 30%'],['#ffe4ac','30–70%'],['#97e0cd','至少 70%'],['#e3e6ef','未采样']]:mode==='delta'?[['#ffc6ac','增长'],['#9ce1cc','减少'],['#d3dded','持平']]:[];
+ for(const [color,label] of labels){const tag=el('span'),mark=el('i');mark.style.background=color;tag.append(mark,el('span',label));legend.append(tag)}
+ crumb();paint();table();
+}
+document.title=data.label+' · Source Map';$('#title').textContent=data.label;
+$('#byline').textContent=fmt(data.bundles.length)+' 个分块　·　'+fmt(data.sources)+' 个来源'+(data.diff?'　·　对比 '+data.diff.label:'');
+const selector=$('#bundle');selector.add(new Option('全部分块',''));
+data.bundles.forEach((b,i)=>selector.add(new Option(b.name,String(i))));
+selector.hidden=data.bundles.length===1;
+selector.onchange=()=>{sort='raw';direction=-1;collect();walk('')};
+$('#reset').onclick=()=>{selector.value='';mode=sort='raw';direction=-1;$('#search').value='';collect();walk('')};
+$('#search').oninput=()=>walk('');
+$('#prev').onclick=()=>{page--;table()};$('#next').onclick=()=>{page++;table()};
+const notes=['区间按生成代码的 UTF-16 列定位，体积按 UTF-8 字节计算。未归因部分不计入树图。'];
+if(data.brotli!=null||data.zstd!=null)notes.push('各来源独立压缩，不能相加推算下载量。');
+if(data.previews)notes.push('源码预览已包含 '+data.previews.included+' 项，缺少原文 '+data.previews.missing+' 项，超出预算 '+data.previews.omitted+' 项。映射行表示有代码进入产物，不代表整行均被打包或已执行。');
+if(data.depth)notes.push('读取二次映射 '+data.depth.maps+' 份，解析 '+fmt(data.depth.resolved)+' 个位置，保留上层归因 '+fmt(data.depth.fallback)+' 个。');
+if(data.graph)notes.push('引入链来自 '+data.graph.format+'，展示一条最短路径。成功匹配 '+data.graph.matched+' 项，歧义 '+data.graph.ambiguous+' 项，缺失 '+data.graph.unmatched+' 项。');
+if(data.gzip!=null)notes.push('整包 gzip 是各分块压缩结果之和。独立 gzip 只比较各来源自身的可压缩性。');
+if(data.diff)notes.push('变化按路径对齐。改名或打包方式变动也可能改变归因。本次未归因部分变化为 '+signed(data.diff.unassigned)+' B。');
+if(data.used!=null)notes.push('执行覆盖率只代表采集时访问过的场景。未采样的分块不作为零覆盖处理。');
+if(data.validation)notes.push('已核对 '+fmt(data.validation.checked)+' 个原始位置，缺少源码内容的有 '+fmt(data.validation.unchecked)+' 个。');
+$('#notes').textContent=notes.join(' ');
+const warnings=[];
+if(data.skipped.length||data.diff?.skipped.length)warnings.push('缺少映射，当前版本跳过 '+data.skipped.length+' 个文件，旧版本跳过 '+(data.diff?.skipped.length||0)+' 个。');
+if(data.bundles.some(b=>b.coverageVerified===false))warnings.push('部分覆盖率记录不带源码，无法核对文本。');
+if(data.used!=null&&data.measured<data.mapped)warnings.push('覆盖率只包含部分分块。');
+if(data.depth&&(data.depth.stale||data.depth.remote||data.depth.indexed))warnings.push('保留上层归因的二次映射 · 内容不同 '+data.depth.stale+'，远程 '+data.depth.remote+'，索引式 '+data.depth.indexed+'。');
+if(warnings.length){$('#alert').hidden=false;$('#alert').textContent=warnings.join(' ')}
+if(data.packages?.length||data.repeated?.length||data.diff?.packages?.length){
+ $('#insights').hidden=false;
+ const dup=data.packages.filter(r=>r.copies.length>1);
+ $('#score').textContent=data.packages.length+' 个包 · '+dup.length+' 个多路径包 · '+data.repeated.length+' 个跨分块来源';
+ const checks=$('#checks');checks.append(el('small','全构建汇总。重复出现的来源可能包含不同代码，不能直接算作可节省体积。'));
+ function check(label,desc,q){
+   const row=el('div',null,'check');
+   const btn=action(label,()=>{selector.value='';mode=sort='raw';direction=-1;$('#search').value=q;collect();walk('');$('#map').scrollIntoView({block:'center'})});
+   row.append(btn,el('div',desc,'sub'));checks.append(row);
+ }
+ for(const r of data.diff?.packages||[])check(r.name+'　'+signed(r.delta)+' B','安装路径 '+r.before+' → '+r.after,r.name);
+ for(const r of [...dup,...data.packages.filter(r=>r.copies.length===1)])check(r.name+'　'+size(r.raw),r.copies.map(p=>p.root+'　'+(p.version||'版本未知')+' · '+size(p.raw)).join('　/　'),r.name);
+ for(const r of data.repeated)check(r.path,r.chunks.map(b=>b.name+' · '+size(b.raw)).join('　/　'),r.path);
+}
+collect();refresh();new ResizeObserver(paint).observe($('#map'));
+</script></body></html>
