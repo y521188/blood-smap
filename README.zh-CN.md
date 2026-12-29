@@ -72,7 +72,14 @@ export default { plugins: [rollupGraph()] };
 
 默认模式只请求来源字节数。压缩或覆盖率需要生成代码的区间。深层追踪与源码行展示按需解析完整 map。报告的 engine 字段标识实际使用的引擎。使用 `--require-native` 可要求必须使用原生引擎，缺少原生文件将终止。Windows 与 Linux x64 已运行验证，Linux ARM64 通过 QEMU 验证。[GitHub Actions](https://github.com/y521188/blood-smap/actions/workflows/native.yml) 在两种 Mac 上安装压缩包并强制启用原生引擎，对照 Node 版检查 65 个分块的完整结果。Apple Silicon 为 ad-hoc 签名，未公证。macOS 和 Linux 建议优先安装 .tgz 包以保留可执行权限。
 
-0.4.1 的原生测试分别在 [Intel macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370638)、[Apple Silicon macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162330644813) 和 [Apple Silicon macOS 26](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370942) 上运行。点击链接可查看各自的进度和日志。测试通过后，任务摘要会列出三次关闭压缩缓存的分析耗时及中位数。
+0.4.1 已通过 [macOS 15.8.3 双架构测试](https://github.com/y521188/blood-smap/actions/runs/52473523276)。测试使用 Node 24.24.0，离线安装压缩包并校验原生程序。Excalidraw 0.18.1 的 65 个分块、395 个来源在两种架构上的完整输出都与可移植版一致。
+
+| GitHub 托管机器 | 三次耗时（毫秒） | 中位数 |
+| --- | --- | ---: |
+| [Apple Silicon](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162337993733) | 739、765、493 | 739 毫秒 |
+| [Intel](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162337995480) | 742、722、708 | 722 毫秒 |
+
+测试关闭压缩缓存，开启深层映射、源码预览、gzip、Brotli 和 Zstandard。计时含原生进程启动，排除 Node 启动和报告序列化。[另一次测试](https://github.com/y521188/blood-smap/actions/runs/52473133766) 中，macOS 15 的 Intel 中位数为 2,154 毫秒，托管机器波动较大，不适合用这些数字比较处理器性能。
 
 ## 多分块加速
 

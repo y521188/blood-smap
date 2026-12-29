@@ -46,7 +46,14 @@ Use `--require-native` to fail if the expected engine is missing, `--portable` t
 
 ### macOS checks for 0.4.1
 
-Follow the jobs for [Intel on macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370638), [Apple Silicon on macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162330644813) and [Apple Silicon on macOS 26](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370942). Each job installs the archive, requires the native engine and checks its full output against portable mode on 65 Excalidraw chunks. The job summary reports the median of three runs with the compression cache disabled.
+The [macOS 15.8.3 test run](https://github.com/y521188/blood-smap/actions/runs/52473523276) installed 0.4.1 offline, verified the native binary and analyzed 65 Excalidraw 0.18.1 chunks with 395 sources. Both architectures matched the full portable output on Node 24.24.0.
+
+| GitHub-hosted runner | Three runs in ms | Median |
+| --- | --- | ---: |
+| [Apple Silicon](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162337993733) | 739, 765, 493 | 739 ms |
+| [Intel](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162337995480) | 742, 722, 708 | 722 ms |
+
+The timer covers map chaining, source previews, gzip, Brotli and Zstandard without the compression cache. It includes native startup and excludes Node startup and report serialization. Hosted runner performance varies. In a [separate run](https://github.com/y521188/blood-smap/actions/runs/52473133766) the macOS 15 Intel median was 2,154 ms.
 
 ## Verify and build
 
