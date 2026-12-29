@@ -55,11 +55,11 @@ export default { plugins: [rollupGraph()] };
 
 ## GitHub Actions
 
-将解压目录放到仓库的 .github/actions/smap。工作流先在 Node 24 环境下准备好两份构建，再加入下列步骤。也可以只在已有脚本运行 CLI 并将 Markdown 附加到 [GitHub 作业摘要](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary)。
+在工作流中使用 Node 24 准备好两份构建，再加入下列步骤。示例固定到 0.4.1 的提交。也可以在已有脚本中运行 CLI 并将 Markdown 附加到 [GitHub 作业摘要](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#adding-a-job-summary)。
 
 ```yaml
 - name: Check bundle growth
-  uses: ./.github/actions/smap
+  uses: y521188/blood-smap@d2491e9ed569812d2f4bc758bfbd8cbbd0e786a0
   with:
     current: dist
     before: baseline
@@ -72,6 +72,8 @@ export default { plugins: [rollupGraph()] };
 
 默认模式只请求来源字节数。压缩或覆盖率需要生成代码的区间。深层追踪与源码行展示按需解析完整 map。报告的 engine 字段标识实际使用的引擎。使用 `--require-native` 可要求必须使用原生引擎，缺少原生文件将终止。Windows 与 Linux x64 已运行验证，Linux ARM64 通过 QEMU 验证。[GitHub Actions](https://github.com/y521188/blood-smap/actions/workflows/native.yml) 在两种 Mac 上安装压缩包并强制启用原生引擎，对照 Node 版检查 65 个分块的完整结果。Apple Silicon 为 ad-hoc 签名，未公证。macOS 和 Linux 建议优先安装 .tgz 包以保留可执行权限。
 
+0.4.1 的原生测试分别在 [Intel macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370638)、[Apple Silicon macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162330644813) 和 [Apple Silicon macOS 26](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370942) 上运行。点击链接可查看各自的进度和日志。测试通过后，任务摘要会列出三次关闭压缩缓存的分析耗时及中位数。
+
 ## 多分块加速
 
 ```sh
@@ -80,4 +82,14 @@ node smap.cjs dist --deep --sources --gzip --brotli --zstd --jobs 2 --cache .sma
 
 - `--jobs` 控制同时进行的大块 gzip / Brotli 任务，允许 1–8，默认最多 2 个。设置 1 使用同步压缩。Zstandard 始终按单次压缩计量。小任务直接同步执行，避免在主线程和压缩线程之间来回切换。旧版本只压缩整包，差异视图需要的来源原始字节仍逐个计算。
 - `--cache` 可选。指定一个专用的 JSON 文件，首轮建立缓存，之后根据输入字节摘要、压缩算法、参数和运行时版本匹配。只存压缩大小，源文件、映射和覆盖率仍会重新读取。文件会被替换，请仅使用本地可信缓存。连续对比中同一次命令也会复用相同内容的整包压缩结果。不要让多个并发任务写同一路径。
-- `node verify-platform.cjs` 检查原生选择、Unicode 文件名、JS 和 CSS、覆盖不同并发数的缓存一致性，并与可移植版逐项对比。macOS 如下载的归档被系统拦截，请先核验来源及本地策略。可在 engine 目录使用 Blood 0.0.25 执行 `blood build smap.main -o ../bin/smap-darwin-arm64` 自行构建，Intel Mac 将后缀换成 darwin-x64。
+- `node verify-platform.cjs` 检查原生选择、Unicode 文件名、JS 和 CSS、不同并发数的缓存一致性，并与可移植版逐项对比。macOS 如下载的归档被系统拦截，请先核验来源及本地策略。
+
+## 自行构建 macOS 版本
+
+0.4.0 在 Intel Mac 上会因线程局部数据未对齐而崩溃。请在仓库根目录使用下方脚本构建，脚本在链接前将 Blood 运行时的线程数据对齐到 16 字节。需要 Blood 0.0.25、Zig 0.15.2 和 Python 3。
+
+```sh
+python3 cross.py darwin-arm64 darwin-x64
+python3 verify-binaries.py
+node verify-platform.cjs
+```

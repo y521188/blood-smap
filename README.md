@@ -44,6 +44,10 @@ The [Blood engine](engine) maps UTF-16 generated positions to UTF-8 byte ranges.
 
 Use `--require-native` to fail if the expected engine is missing, `--portable` to select the Node implementation, or `SMAP_BIN` for a custom build. See [binary checksums](binaries.json) and [test runs](https://github.com/y521188/blood-smap/actions/workflows/native.yml).
 
+### macOS checks for 0.4.1
+
+Follow the jobs for [Intel on macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370638), [Apple Silicon on macOS 15](https://github.com/y521188/blood-smap/actions/runs/52473523276/job/162330644813) and [Apple Silicon on macOS 26](https://github.com/y521188/blood-smap/actions/runs/52473133766/job/162329370942). Each job installs the archive, requires the native engine and checks its full output against portable mode on 65 Excalidraw chunks. The job summary reports the median of three runs with the compression cache disabled.
+
 ## Verify and build
 
 ```sh
@@ -62,4 +66,14 @@ node test/macos.cjs packed/node_modules/blood-smap-local .work/draw local
 
 The fixture downloader checks the archive digest and extracts only JS/map pairs. It never executes the downloaded JavaScript. [The macOS workflow](.github/workflows/native.yml) also verifies the host CPU and compares the full output with portable mode.
 
-To build a local executable, install [Blood](https://github.com/anomalyco/blood) 0.0.25, run `blood build smap.main -o ../smap-engine` inside `engine`, and point `SMAP_BIN` at that file. [cross.py](cross.py) uses Blood and Zig 0.15.2 to rebuild the Linux and macOS targets. For macOS, use this script to align thread-local data in the Blood runtime before linking. Run `python3 pack.py` to verify binaries and rebuild the archive. [Third-party notices](notices) are included.
+To rebuild the macOS executables, install [Blood](https://github.com/anomalyco/blood) 0.0.25, Zig 0.15.2 and Python 3. Run these commands from the repository root.
+
+```sh
+python3 cross.py darwin-arm64 darwin-x64
+python3 verify-binaries.py
+node verify-platform.cjs
+```
+
+Version 0.4.0 could crash on Intel Macs at startup. The [build script](cross.py) now aligns the Blood runtime's thread-local data to 16 bytes before linking. The binary verifier checks this layout, and the platform test runs the native executable for the current host.
+
+For Linux, use `python3 cross.py linux-x64 linux-arm64`. For a local Windows build, run `blood build smap.main -o ../smap-engine.exe` inside `engine` and point `SMAP_BIN` at that file. Run `python3 pack.py` from the repository root to verify all five binaries and rebuild the archive. [Third-party notices](notices) are included.
