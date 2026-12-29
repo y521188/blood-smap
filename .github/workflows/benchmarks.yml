@@ -1,0 +1,58 @@
+name: Analyzer benchmarks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/benchmarks.yml"
+      - "benchmarks/run.py"
+      - "benchmarks/sonda.mjs"
+      - "benchmarks/package*.json"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x64
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+          - runner: macos-15
+            target: darwin-arm64
+          - runner: macos-15-intel
+            target: darwin-x64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify the host and install benchmark-only dependencies
+        run: |
+          uname -sm
+          node --version
+          python -m pip install --disable-pip-version-check --only-binary=:all: psutil==7.2.2
+          npm ci --prefix benchmarks --ignore-scripts --no-audit --no-fund
+      - name: Compare Blood SMAP with source-map-explorer and Sonda
+        env:
+          EXPECTED_TARGET: ${{ matrix.target }}
+          RUNNER_LABEL: ${{ matrix.runner }}
+        run: python -u benchmarks/run.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ matrix.target }}
+          path: .work/bench/results.json
+          if-no-files-found: error

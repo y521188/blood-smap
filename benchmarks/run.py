@@ -1,4 +1,4 @@
-"""Reproduce the Windows process-tree measurements from the repo root."""
+"""Reproduce the Windows, Linux and macOS process-tree measurements from the repo root."""
 import base64
 import hashlib
 import itertools
@@ -15,12 +15,20 @@ import tempfile
 import time
 import urllib.request
 import uuid
-import winreg
+import sys
 
-import win32con
-import win32event
-import win32job
-import win32process
+if os.name == 'nt':
+    import winreg
+    import win32con
+    import win32event
+    import win32job
+    import win32process
+    MEMORY = 'commit_mib'
+else:
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    import psutil
+    MEMORY = 'rss_mib'
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -73,7 +81,7 @@ def prepare(key):
     return files
 
 
-def measure(args):
+def measure_windows(args):
     """Assign the suspended Node process before it can spawn the native engine."""
     job = win32job.CreateJobObject(None, str(uuid.uuid4()))
     kind = win32job.JobObjectExtendedLimitInformation
@@ -99,6 +107,48 @@ def measure(args):
         thread.Close()
         process.Close()
         job.Close()
+
+
+def sample_tree(pid, done):
+    """Sample simultaneous RSS. A child can exit between enumeration and measurement."""
+    root = psutil.Process(pid)
+    peak = scans = child_scans = 0
+    while not done.is_set():
+        try:
+            rss = root.memory_info().rss
+            children = root.children(recursive=True)
+        except psutil.NoSuchProcess:
+            break
+        child_rss = 0
+        for child in children:
+            try:
+                child_rss += child.memory_info().rss
+            except psutil.NoSuchProcess:
+                pass
+        peak = max(peak, rss + child_rss)
+        scans += 1
+        child_scans += int(child_rss > 0)
+        if done.wait(.005):
+            break
+    assert peak > 0 and scans > 0, 'No RSS readings'
+    return dict(rss_mib=round(peak / 2**20, 2), samples=scans, child_samples=child_scans)
+
+
+def measure_unix(args):
+    # The main thread waits for process exit directly. Sampling runs alongside it.
+    done = Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        start = time.perf_counter()
+        with subprocess.Popen([NODE, *args], stdout=subprocess.DEVNULL) as process:
+            stats = pool.submit(sample_tree, process.pid, done)
+            try:
+                status = process.wait()
+                ms = (time.perf_counter() - start) * 1000
+            finally:
+                done.set()
+            if status:
+                raise subprocess.CalledProcessError(status, process.args)
+            return dict(ms=round(ms, 2), **stats.result())
 
 
 def validate(key, tool, mode, files, report):
@@ -156,12 +206,12 @@ def run(key, mode, files):
     for i, order in enumerate(orders * (6 // len(orders)), 1):
         for tool in order:
             output.unlink(missing_ok=True)
-            stats = measure(commands[tool])
+            stats = (measure_windows if os.name == 'nt' else measure_unix)(commands[tool])
             validate(key, tool, mode, files, json.loads(output.read_bytes()))
             rows.append(dict(round=i, tool=tool, **stats, json_bytes=output.stat().st_size))
             print(key, mode, i, tool, stats, flush=True)
     medians = {t: {k: round(statistics.median(r[k] for r in rows if r['tool'] == t), 2)
-                   for k in ('ms', 'commit_mib')} for t in commands}
+                   for k in ('ms', MEMORY)} for t in commands}
     print('Median', medians, flush=True)
     return {'median': medians, 'runs': rows}
 
@@ -174,10 +224,32 @@ def main():
                 for name in ['source-map-explorer', 'sonda']}
     assert versions == {'source-map-explorer': '2.5.3', 'sonda': '0.15.0'}
     versions['blood-smap'] = json.loads((ROOT / 'package.json').read_bytes())['version']
-    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as cpu:
-        model = winreg.QueryValueEx(cpu, 'ProcessorNameString')[0].strip()
+    if os.name == 'nt':
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as cpu:
+            model = winreg.QueryValueEx(cpu, 'ProcessorNameString')[0].strip()
+    elif sys.platform == 'darwin':
+        model = subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip()
+    else:
+        model = next((line.split(':', 1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines()
+                      if line.startswith('model name')), platform.machine())
     results = {'versions': versions, 'os': platform.platform(), 'cpu': model,
                'node': subprocess.check_output([NODE, '-v'], text=True).strip(), 'cases': {}}
+    if os.name != 'nt':
+        arch = subprocess.check_output([NODE, '-p', 'process.arch'], text=True).strip()
+        assert (arch, platform.machine()) in [('x64', 'x86_64'), ('arm64', 'arm64'), ('arm64', 'aarch64')]
+        target = sys.platform + '-' + arch
+        assert target == os.getenv('EXPECTED_TARGET', target)
+        name = 'smap-' + target
+        binary = ROOT / 'bin' / name
+        digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+        assert digest == json.loads((ROOT / 'binaries.json').read_bytes())[name]['sha256']
+        assert os.access(binary, os.X_OK)
+        results.update(target=target, binary_sha256=digest, psutil=psutil.__version__,
+                       python=platform.python_version(), machine=platform.machine())
+        if 'GITHUB_RUN_ID' in os.environ:
+            results.update(commit=os.environ['GITHUB_SHA'], run=os.environ['GITHUB_RUN_ID'],
+                           attempt=os.environ['GITHUB_RUN_ATTEMPT'], runner=os.environ['RUNNER_LABEL'])
+        print('Host', results, flush=True)
     WORK.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=WORK) as tmp:
         os.chdir(tmp)
@@ -189,6 +261,16 @@ def main():
                     (WORK / 'results.json').write_bytes((json.dumps(results, indent=2) + '\n').encode())
         finally:
             os.chdir(ROOT)
+    if 'GITHUB_STEP_SUMMARY' in os.environ:
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as summary:
+            print(f"## {results['runner']} · {model} · Node {results['node']}\n", file=summary)
+            print('Six runs per tool and case. Medians include startup, analysis and JSON output. '
+                  'The RSS sampler includes child processes.\n', file=summary)
+            print('| Input | Tool | Time (ms) | Peak tree RSS (MiB) |\n|---|---|---:|---:|', file=summary)
+            for case, data in results['cases'].items():
+                for tool, vals in data['median'].items():
+                    print(f"| {case} | {tool} | {vals['ms']} | {vals[MEMORY]} |", file=summary)
+        print('BENCHMARK_JSON ' + json.dumps(results, separators=(',', ':')))
 
 
 if __name__ == '__main__':
