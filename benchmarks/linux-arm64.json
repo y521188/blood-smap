@@ -1,0 +1,625 @@
+{
+  "versions": {
+    "source-map-explorer": "2.5.3",
+    "sonda": "0.15.0",
+    "blood-smap": "0.4.1"
+  },
+  "os": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "cpu": "aarch64",
+  "node": "v24.15.0",
+  "cases": {
+    "bab40-basic": {
+      "median": {
+        "blood-smap": {
+          "ms": 158.81,
+          "rss_mib": 89.96
+        },
+        "sonda": {
+          "ms": 4919.6,
+          "rss_mib": 432.17
+        },
+        "source-map-explorer": {
+          "ms": 937.74,
+          "rss_mib": 329.96
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 159.0,
+          "rss_mib": 89.96,
+          "samples": 21,
+          "child_samples": 15,
+          "json_bytes": 467676
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 4910.62,
+          "rss_mib": 432.68,
+          "samples": 669,
+          "child_samples": 0,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 1,
+          "tool": "source-map-explorer",
+          "ms": 950.97,
+          "rss_mib": 330.81,
+          "samples": 127,
+          "child_samples": 0,
+          "json_bytes": 325422
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 159.64,
+          "rss_mib": 89.95,
+          "samples": 21,
+          "child_samples": 15,
+          "json_bytes": 467676
+        },
+        {
+          "round": 2,
+          "tool": "source-map-explorer",
+          "ms": 936.1,
+          "rss_mib": 329.95,
+          "samples": 124,
+          "child_samples": 0,
+          "json_bytes": 325422
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 4902.02,
+          "rss_mib": 431.57,
+          "samples": 670,
+          "child_samples": 0,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 4928.59,
+          "rss_mib": 429.28,
+          "samples": 673,
+          "child_samples": 0,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 157.97,
+          "rss_mib": 90.0,
+          "samples": 21,
+          "child_samples": 15,
+          "json_bytes": 467676
+        },
+        {
+          "round": 3,
+          "tool": "source-map-explorer",
+          "ms": 937.28,
+          "rss_mib": 329.85,
+          "samples": 126,
+          "child_samples": 0,
+          "json_bytes": 325422
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 4931.59,
+          "rss_mib": 452.74,
+          "samples": 674,
+          "child_samples": 0,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 4,
+          "tool": "source-map-explorer",
+          "ms": 935.73,
+          "rss_mib": 328.66,
+          "samples": 124,
+          "child_samples": 0,
+          "json_bytes": 325422
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 157.22,
+          "rss_mib": 89.96,
+          "samples": 21,
+          "child_samples": 15,
+          "json_bytes": 467676
+        },
+        {
+          "round": 5,
+          "tool": "source-map-explorer",
+          "ms": 962.45,
+          "rss_mib": 330.78,
+          "samples": 128,
+          "child_samples": 0,
+          "json_bytes": 325422
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 158.63,
+          "rss_mib": 89.95,
+          "samples": 21,
+          "child_samples": 16,
+          "json_bytes": 467676
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 4910.0,
+          "rss_mib": 432.69,
+          "samples": 671,
+          "child_samples": 0,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 6,
+          "tool": "source-map-explorer",
+          "ms": 938.19,
+          "rss_mib": 329.97,
+          "samples": 127,
+          "child_samples": 0,
+          "json_bytes": 325422
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 4929.21,
+          "rss_mib": 431.66,
+          "samples": 676,
+          "child_samples": 0,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 161.14,
+          "rss_mib": 89.96,
+          "samples": 22,
+          "child_samples": 16,
+          "json_bytes": 467676
+        }
+      ]
+    },
+    "draw1-basic": {
+      "median": {
+        "blood-smap": {
+          "ms": 111.25,
+          "rss_mib": 62.06
+        },
+        "sonda": {
+          "ms": 348.07,
+          "rss_mib": 190.18
+        },
+        "source-map-explorer": {
+          "ms": 290.72,
+          "rss_mib": 188.5
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 109.06,
+          "rss_mib": 62.12,
+          "samples": 15,
+          "child_samples": 10,
+          "json_bytes": 77640
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 355.19,
+          "rss_mib": 194.25,
+          "samples": 47,
+          "child_samples": 0,
+          "json_bytes": 190950
+        },
+        {
+          "round": 1,
+          "tool": "source-map-explorer",
+          "ms": 282.33,
+          "rss_mib": 166.53,
+          "samples": 36,
+          "child_samples": 0,
+          "json_bytes": 57706
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 110.86,
+          "rss_mib": 61.73,
+          "samples": 15,
+          "child_samples": 9,
+          "json_bytes": 77640
+        },
+        {
+          "round": 2,
+          "tool": "source-map-explorer",
+          "ms": 295.96,
+          "rss_mib": 190.14,
+          "samples": 37,
+          "child_samples": 0,
+          "json_bytes": 57706
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 358.79,
+          "rss_mib": 185.23,
+          "samples": 46,
+          "child_samples": 0,
+          "json_bytes": 190950
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 337.4,
+          "rss_mib": 186.11,
+          "samples": 45,
+          "child_samples": 0,
+          "json_bytes": 190950
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 111.48,
+          "rss_mib": 62.0,
+          "samples": 14,
+          "child_samples": 10,
+          "json_bytes": 77640
+        },
+        {
+          "round": 3,
+          "tool": "source-map-explorer",
+          "ms": 290.04,
+          "rss_mib": 186.87,
+          "samples": 36,
+          "child_samples": 0,
+          "json_bytes": 57706
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 336.08,
+          "rss_mib": 184.99,
+          "samples": 45,
+          "child_samples": 0,
+          "json_bytes": 190950
+        },
+        {
+          "round": 4,
+          "tool": "source-map-explorer",
+          "ms": 284.0,
+          "rss_mib": 185.7,
+          "samples": 36,
+          "child_samples": 0,
+          "json_bytes": 57706
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 112.29,
+          "rss_mib": 63.16,
+          "samples": 15,
+          "child_samples": 9,
+          "json_bytes": 77640
+        },
+        {
+          "round": 5,
+          "tool": "source-map-explorer",
+          "ms": 291.39,
+          "rss_mib": 196.7,
+          "samples": 37,
+          "child_samples": 0,
+          "json_bytes": 57706
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 111.02,
+          "rss_mib": 63.05,
+          "samples": 15,
+          "child_samples": 9,
+          "json_bytes": 77640
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 340.95,
+          "rss_mib": 197.07,
+          "samples": 45,
+          "child_samples": 0,
+          "json_bytes": 190950
+        },
+        {
+          "round": 6,
+          "tool": "source-map-explorer",
+          "ms": 301.15,
+          "rss_mib": 198.93,
+          "samples": 38,
+          "child_samples": 0,
+          "json_bytes": 57706
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 358.28,
+          "rss_mib": 204.3,
+          "samples": 47,
+          "child_samples": 0,
+          "json_bytes": 190950
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 111.53,
+          "rss_mib": 61.76,
+          "samples": 15,
+          "child_samples": 9,
+          "json_bytes": 77640
+        }
+      ]
+    },
+    "bab40-detail": {
+      "median": {
+        "blood-smap": {
+          "ms": 686.8,
+          "rss_mib": 224.42
+        },
+        "sonda": {
+          "ms": 5853.85,
+          "rss_mib": 725.47
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 689.23,
+          "rss_mib": 222.55,
+          "samples": 91,
+          "child_samples": 84,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 5852.28,
+          "rss_mib": 726.73,
+          "samples": 795,
+          "child_samples": 0,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 5834.05,
+          "rss_mib": 712.38,
+          "samples": 792,
+          "child_samples": 0,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 683.2,
+          "rss_mib": 224.25,
+          "samples": 92,
+          "child_samples": 84,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 690.52,
+          "rss_mib": 223.36,
+          "samples": 92,
+          "child_samples": 85,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 5890.03,
+          "rss_mib": 724.82,
+          "samples": 803,
+          "child_samples": 0,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 5855.42,
+          "rss_mib": 726.11,
+          "samples": 795,
+          "child_samples": 0,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 684.32,
+          "rss_mib": 224.59,
+          "samples": 91,
+          "child_samples": 83,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 693.18,
+          "rss_mib": 224.67,
+          "samples": 92,
+          "child_samples": 84,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 5851.67,
+          "rss_mib": 729.8,
+          "samples": 798,
+          "child_samples": 0,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 5865.87,
+          "rss_mib": 711.59,
+          "samples": 806,
+          "child_samples": 0,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 684.36,
+          "rss_mib": 225.55,
+          "samples": 91,
+          "child_samples": 83,
+          "json_bytes": 25610126
+        }
+      ]
+    },
+    "draw1-detail": {
+      "median": {
+        "blood-smap": {
+          "ms": 395.1,
+          "rss_mib": 128.84
+        },
+        "sonda": {
+          "ms": 741.77,
+          "rss_mib": 289.67
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 397.02,
+          "rss_mib": 129.69,
+          "samples": 50,
+          "child_samples": 44,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 752.49,
+          "rss_mib": 298.27,
+          "samples": 101,
+          "child_samples": 0,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 731.94,
+          "rss_mib": 285.99,
+          "samples": 97,
+          "child_samples": 0,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 391.51,
+          "rss_mib": 127.26,
+          "samples": 50,
+          "child_samples": 44,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 403.89,
+          "rss_mib": 129.35,
+          "samples": 52,
+          "child_samples": 46,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 745.16,
+          "rss_mib": 296.06,
+          "samples": 99,
+          "child_samples": 0,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 736.05,
+          "rss_mib": 286.86,
+          "samples": 98,
+          "child_samples": 0,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 399.08,
+          "rss_mib": 128.34,
+          "samples": 51,
+          "child_samples": 44,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 389.99,
+          "rss_mib": 125.02,
+          "samples": 50,
+          "child_samples": 44,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 738.39,
+          "rss_mib": 292.48,
+          "samples": 99,
+          "child_samples": 0,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 746.3,
+          "rss_mib": 286.25,
+          "samples": 100,
+          "child_samples": 0,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 393.17,
+          "rss_mib": 148.1,
+          "samples": 51,
+          "child_samples": 44,
+          "json_bytes": 6230743
+        }
+      ]
+    }
+  },
+  "target": "linux-arm64",
+  "binary_sha256": "effccc332a2e9547233869242ed97be88a67ee5db0b8393b2537d0fc045d154f",
+  "psutil": "7.2.2",
+  "python": "3.12.16",
+  "machine": "aarch64",
+  "commit": "8014121ad195830e8f4e4314288b12ab6f649bef",
+  "run": "52484238742",
+  "attempt": "1",
+  "runner": "ubuntu-24.04-arm"
+}

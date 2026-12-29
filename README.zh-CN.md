@@ -4,15 +4,15 @@
 
 **这次构建大了多少，哪些源码贡献最大？** Blood SMAP 用 Source Map 对比两份 JS 或 CSS 构建。即使分块文件名变了，也能按源码路径找到增量。结果可在离线树图中查看，也能生成 PR 摘要。运行时无需安装第三方 npm 依赖。
 
-## 两组实测，峰值内存比 source-map-explorer 低约 82%
+## Linux 和 macOS 实测，耗时比 source-map-explorer 短 49%–89%
 
-与 source-map-explorer 相比，Blood SMAP 分析 Babylon.js 的 31.94 MB 映射文件时，**耗时缩短 74%**。分析 Excalidraw 的 65 个分块时，**耗时缩短 33%**。与 Sonda 相比，这两组测试的峰值提交内存分别降低了 **81.2% 和 85.5%**。
+在 [GitHub Actions 的四台机器](https://github.com/y521188/blood-smap/actions/runs/52484238742)上，Blood SMAP 生成基础 JSON 报告的耗时和峰值常驻内存都低于两款竞品。分析 Babylon.js 的 **31.94 MB 映射文件**时，比 source-map-explorer 省时 **79%–89%**。分析 Excalidraw 的 **65 个分块**时，省时 **49%–65%**。
 
-[![Blood SMAP、source-map-explorer、Sonda 在 Babylon.js 和 Excalidraw 上的内存和耗时对比，点击查看数据表](docs/benchmarks.zh-CN.svg)](benchmarks/README.md)
+[![在四种平台上与 source-map-explorer 和 Sonda 对比耗时及峰值 RSS，点击查看完整数据表](docs/hosted.zh-CN.svg)](benchmarks/README.md#basic-json)
 
-在 Windows x64 上生成基础 JSON 报告，每个工具各跑 6 次，取中位数。耗时包含进程启动、读取文件和写入报告，峰值提交内存包含子进程。
+每个工具各跑 6 次取中位数，包含启动和写入 JSON 的时间。采样峰值常驻内存比 source-map-explorer **低 59%–75%**，比 Sonda **低 62%–79%**。此前 [Windows 测得的 82% 降幅](benchmarks/README.md#windows-x64)使用的是峰值提交内存，口径不同。
 
-[完整数据表](benchmarks/README.md#basic-analysis) · [60 次原始数据](benchmarks/windows-x64.json) · [复现方法](benchmarks/README.md#reproduce-on-windows-x64)
+[各平台对比](#性能实测) · [240 次原始记录](benchmarks/README.md#linux-and-macos) · [复现方法](benchmarks/README.md#reproduce-on-linux-or-macos)
 
 ## 快速试用
 
@@ -56,16 +56,57 @@ Babylon.js 从 9.39.0 升级到 9.40.0，构建增长了 **34,646 字节**。在
 
 ![Babylon.js 9.40.0 的离线树图及其相对 9.39.0 的体积变化](docs/treemap.png)
 
-## 开启源码预览和 gzip 后的性能
+## 性能实测
 
-两个工具都开启深层映射、源码预览和 gzip。每格为**耗时 / 峰值提交内存**。在 65 个分块上，Blood SMAP 的峰值内存仍比 Sonda 低 **58%**。
+[Linux 和 macOS 测试日志](https://github.com/y521188/blood-smap/actions/runs/52484238742) · Node 24.15.0 · Blood SMAP 0.4.1 · source-map-explorer 2.5.3 · Sonda 0.15.0
 
-| 输入 | Blood SMAP 0.4.1 | Sonda 0.15.0 |
+每格为**耗时（毫秒）/ 峰值 RSS（MiB）**，均含子进程。请在同一行内比较。样本为 Babylon.js 9.40.0 和 Excalidraw 0.18.1 的已发布构建。
+
+| 样本 | 平台 | Blood SMAP | source-map-explorer | Sonda |
+| --- | --- | ---: | ---: | ---: |
+| Babylon.js | Linux x64 | **167 / 92.7** | 932 / 334.2 | 3,038 / 433.8 |
+|  | Linux ARM64 | **159 / 90.0** | 938 / 330.0 | 4,920 / 432.2 |
+|  | macOS Intel | **522 / 98.2** | 4,827 / 376.3 | 9,004 / 437.8 |
+|  | macOS ARM64 | **199 / 107.2** | 966 / 432.5 | 6,403 / 492.9 |
+| Excalidraw | Linux x64 | **102 / 65.7** | 289 / 172.0 | 330 / 201.7 |
+|  | Linux ARM64 | **111 / 62.1** | 291 / 188.5 | 348 / 190.2 |
+|  | macOS Intel | **266 / 58.5** | 547 / 149.1 | 756 / 182.5 |
+|  | macOS ARM64 | **124 / 72.3** | 243 / 177.3 | 310 / 192.1 |
+
+### 开启源码预览、深层映射和 gzip 后
+
+在 65 个分块上，两个工具都开启这些选项后，Blood SMAP 比 Sonda **省时 42%–47%**，**峰值 RSS 低 54%–56%**。
+
+| 样本 | 平台 | Blood SMAP | Sonda |
+| --- | --- | ---: | ---: |
+| Babylon.js | Linux x64 | **711 / 226.6** | 3,976 / 736.0 |
+|  | Linux ARM64 | **687 / 224.4** | 5,854 / 725.5 |
+|  | macOS Intel | **1,784 / 286.7** | 11,784 / 755.1 |
+|  | macOS ARM64 | **659 / 342.0** | 7,832 / 844.9 |
+| Excalidraw | Linux x64 | **425 / 133.0** | 781 / 292.6 |
+|  | Linux ARM64 | **395 / 128.8** | 742 / 289.7 |
+|  | macOS Intel | **806 / 123.3** | 1,531 / 269.5 |
+|  | macOS ARM64 | **592 / 142.3** | 1,019 / 316.6 |
+
+基础模式下，Blood SMAP 与 source-map-explorer 的逐来源字节数一致。Sonda 的换行归属不同，详细报告还包含更多映射数据。托管机器的负载会波动，Intel Mac 上尤其明显。[查看校验方法](benchmarks/README.md#inputs-and-correctness)。
+
+<details>
+<summary>Windows x64 实测 · 峰值提交内存比 source-map-explorer 低约 82%</summary>
+
+在 Windows 上，Blood SMAP 分析 Babylon.js 和 Excalidraw 的耗时比 source-map-explorer 分别缩短 74% 和 33%。下图使用进程树峰值提交内存，Linux 和 macOS 使用采样峰值常驻内存。
+
+[![Windows x64 基础性能对比](docs/benchmarks.zh-CN.svg)](benchmarks/README.md#windows-x64)
+
+开启源码预览、深层映射和 gzip 后，每格为**耗时（毫秒）/ 峰值提交内存（MiB）**。
+
+| 样本 | Blood SMAP | Sonda |
 | --- | ---: | ---: |
-| Babylon.js 9.40.0 | **1,092 毫秒 / 244 MiB** | 5,927 毫秒 / 693 MiB |
-| Excalidraw 0.18.1 | **810 毫秒 / 139 MiB** | 1,390 毫秒 / 328 MiB |
+| Babylon.js | **1,092 / 244** | 5,927 / 693 |
+| Excalidraw | **810 / 139** | 1,390 / 328 |
 
-基础模式下，Blood SMAP 与 source-map-explorer 2.5.3 逐来源字节数一致。Sonda 的换行归属不同，详细报告还包含更多映射数据。这里计量生成整份报告的成本，单次耗时会随机器负载波动。[查看测试口径](benchmarks/README.md#inputs-and-correctness)。
+[60 次 Windows 原始记录](benchmarks/windows-x64.json) · [Windows 复现方法](benchmarks/README.md#reproduce-on-windows-x64)
+
+</details>
 
 ## 从体积定位到源码
 

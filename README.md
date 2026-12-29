@@ -4,15 +4,15 @@
 
 **Find the source files that made your JS or CSS bundle grow.** Compare two builds by source path, even when chunk names change. Open an offline treemap or put the size diff in a pull request. No runtime npm dependencies.
 
-## About 82% less peak memory than source-map-explorer
+## 49–89% less time than source-map-explorer on Linux and macOS
 
-Compared with source-map-explorer, Blood SMAP took **74% less time** on the 31.94 MB Babylon.js source map and **33% less time** on Excalidraw's 65 chunks. Peak committed memory was **81–85% lower than Sonda** on the same inputs.
+On four [GitHub Actions runners](https://github.com/y521188/blood-smap/actions/runs/52484238742), Blood SMAP finished the same basic JSON task in less time and with less resident memory than both alternatives. The biggest time savings came from the **31.94 MB Babylon.js map**. Even on **65 Excalidraw chunks**, SMAP cut elapsed time by **49–65%** versus source-map-explorer.
 
-[![Blood SMAP, source-map-explorer and Sonda on Babylon.js and Excalidraw. Select the chart for the data table.](docs/benchmarks.svg)](benchmarks/README.md)
+[![Time and peak RSS savings vs source-map-explorer and Sonda on four runners. Select the chart for the measured values.](docs/hosted.svg)](benchmarks/README.md#basic-json)
 
-Basic JSON reports on Windows x64. Medians of six runs per tool, including startup, reads and output. Peak commit includes all child processes.
+Medians of six runs per tool, including startup and JSON output. Peak RSS was **59–75% lower than source-map-explorer** and **62–79% lower than Sonda**. Windows measured a different metric, [82% less peak committed memory](benchmarks/README.md#windows-x64) versus source-map-explorer.
 
-[Results table](benchmarks/README.md#basic-analysis) · [All 60 runs](benchmarks/windows-x64.json) · [Reproduce the benchmark](benchmarks/README.md#reproduce-on-windows-x64)
+[Results by platform](#benchmark-results) · [240 measurements](benchmarks/README.md#linux-and-macos) · [Reproduce the tests](benchmarks/README.md#reproduce-on-linux-or-macos)
 
 ## Quick start
 
@@ -62,16 +62,57 @@ node smap.cjs dist --root . --deep --sources --gzip --brotli --zstd --html detai
 - **Check actual use.** `--coverage chrome.json` overlays Chrome or V8 execution data. A highlighted source line can contribute bytes even if that code never ran in your recording.
 - **Repeat builds.** `--cache .smap-cache.json` reuses compression sizes for identical bytes. `--jobs 1` reduces memory use. Per-source compression estimates cannot be added to predict transfer size.
 
-## With source previews and gzip
+## Benchmark results
 
-We also enabled deep map lookup, source previews and gzip in both tools. Each cell shows **elapsed time / peak commit**. For the 65-chunk build, Blood SMAP used **58% less peak memory** than Sonda.
+[Linux and macOS](https://github.com/y521188/blood-smap/actions/runs/52484238742) · Node 24.15.0 · Blood SMAP 0.4.1 · source-map-explorer 2.5.3 · Sonda 0.15.0
 
-| Input | Blood SMAP 0.4.1 | Sonda 0.15.0 |
+Each cell shows **elapsed ms / peak RSS in MiB**. The sampler includes child processes. Compare tools on the same row. All runs use the same published builds of Babylon.js 9.40.0 and Excalidraw 0.18.1.
+
+| Input | Runner | Blood SMAP | source-map-explorer | Sonda |
+| --- | --- | ---: | ---: | ---: |
+| Babylon.js | Linux x64 | **167 / 92.7** | 932 / 334.2 | 3,038 / 433.8 |
+|  | Linux ARM64 | **159 / 90.0** | 938 / 330.0 | 4,920 / 432.2 |
+|  | macOS Intel | **522 / 98.2** | 4,827 / 376.3 | 9,004 / 437.8 |
+|  | macOS ARM64 | **199 / 107.2** | 966 / 432.5 | 6,403 / 492.9 |
+| Excalidraw | Linux x64 | **102 / 65.7** | 289 / 172.0 | 330 / 201.7 |
+|  | Linux ARM64 | **111 / 62.1** | 291 / 188.5 | 348 / 190.2 |
+|  | macOS Intel | **266 / 58.5** | 547 / 149.1 | 756 / 182.5 |
+|  | macOS ARM64 | **124 / 72.3** | 243 / 177.3 | 310 / 192.1 |
+
+### With source previews, deep lookup and gzip
+
+Comparing the two tools with these options enabled, SMAP took **42–47% less time** and used **54–56% less peak RSS** on the 65-chunk build.
+
+| Input | Runner | Blood SMAP | Sonda |
+| --- | --- | ---: | ---: |
+| Babylon.js | Linux x64 | **711 / 226.6** | 3,976 / 736.0 |
+|  | Linux ARM64 | **687 / 224.4** | 5,854 / 725.5 |
+|  | macOS Intel | **1,784 / 286.7** | 11,784 / 755.1 |
+|  | macOS ARM64 | **659 / 342.0** | 7,832 / 844.9 |
+| Excalidraw | Linux x64 | **425 / 133.0** | 781 / 292.6 |
+|  | Linux ARM64 | **395 / 128.8** | 742 / 289.7 |
+|  | macOS Intel | **806 / 123.3** | 1,531 / 269.5 |
+|  | macOS ARM64 | **592 / 142.3** | 1,019 / 316.6 |
+
+In basic mode, SMAP and source-map-explorer agreed on every source's byte count. Sonda attributes newlines differently and writes more mapping detail. Hosted machine load varies, especially on the Intel Mac. [How we checked the reports](benchmarks/README.md#inputs-and-correctness).
+
+<details>
+<summary>Windows x64 results · 82% less peak commit than source-map-explorer</summary>
+
+On Windows, SMAP took 74% less time on Babylon.js and 33% less on Excalidraw than source-map-explorer. The chart measures peak committed memory across the process tree. Linux and macOS use sampled resident memory.
+
+[![Windows x64 basic analysis](docs/benchmarks.svg)](benchmarks/README.md#windows-x64)
+
+With source previews, deep lookup and gzip, each cell below shows **elapsed ms / peak commit in MiB**.
+
+| Input | Blood SMAP | Sonda |
 | --- | ---: | ---: |
-| Babylon.js 9.40.0 | **1,092 ms / 244 MiB** | 5,927 ms / 693 MiB |
-| Excalidraw 0.18.1 | **810 ms / 139 MiB** | 1,390 ms / 328 MiB |
+| Babylon.js | **1,092 / 244** | 5,927 / 693 |
+| Excalidraw | **810 / 139** | 1,390 / 328 |
 
-Blood SMAP and source-map-explorer 2.5.3 agreed on every source's byte count in basic mode. Sonda accounts for newlines differently and writes more mapping detail. The timings measure whole reports, and individual runs varied. [Compare the workloads](benchmarks/README.md#inputs-and-correctness).
+[All 60 Windows runs](benchmarks/windows-x64.json) · [Reproduce on Windows](benchmarks/README.md#reproduce-on-windows-x64)
+
+</details>
 
 ## Native engine
 
