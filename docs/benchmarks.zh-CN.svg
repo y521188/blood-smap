@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="404" viewBox="0 0 960 404" role="img" aria-labelledby="title desc">
+<title id="title">Blood SMAP 基础分析基准测试</title>
+<desc id="desc">Windows x64 上 6 次运行的中位数。内存和耗时均为越低越好。</desc>
+<rect width="960" height="404" rx="16" fill="#101c33"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, Microsoft YaHei, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="28" y="22" width="12" height="24" rx="2" fill="#b4bbff"/>
+<rect x="43" y="22" width="9" height="13" rx="2" fill="#5ce4cc"/>
+<rect x="43" y="38" width="9" height="8" rx="2" fill="#f4f7fe"/>
+<text x="65" y="42" fill="#ffffff" font-size="23" font-weight="700">Blood SMAP</text>
+<text x="217" y="41" fill="#b3c2d9" font-size="17" font-weight="500">0.4.1</text>
+<text x="930" y="40" fill="#b3c2d9" font-size="17" font-weight="500" text-anchor="end">Windows x64   ·   Node 24   ·   6 次中位数   ·   越低越好</text>
+<rect x="28" y="63" width="904" height="1" rx="0" fill="#35425b"/>
+<rect x="28" y="232" width="904" height="1" rx="0" fill="#35425b"/>
+<text x="28" y="97" fill="#f8faff" font-size="22" font-weight="700">Babylon.js</text>
+<text x="154" y="97" fill="#b3c2d9" font-size="17" font-weight="400">单文件</text>
+<text x="269" y="97" fill="#b3c2d9" font-size="18" font-weight="600">峰值提交内存 (MiB)</text>
+<text x="623" y="97" fill="#b3c2d9" font-size="18" font-weight="600">耗时 (ms)</text>
+<text x="28" y="134" fill="#5ce4cc" font-size="19" font-weight="700">Blood SMAP</text>
+<rect x="269" y="122" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="269" y="122" width="36.1" height="10" rx="3" fill="#5ce4cc"/>
+<text x="576" y="134" fill="#5ce4cc" font-size="20" font-weight="700" text-anchor="end">81.3</text>
+<rect x="623" y="122" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="623" y="122" width="18.2" height="10" rx="3" fill="#5ce4cc"/>
+<text x="930" y="134" fill="#5ce4cc" font-size="20" font-weight="700" text-anchor="end">572</text>
+<text x="28" y="170" fill="#e6ecf8" font-size="19" font-weight="450">source-map-explorer</text>
+<rect x="269" y="158" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="269" y="158" width="205.1" height="10" rx="3" fill="#b4bbff"/>
+<text x="576" y="170" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">461.9</text>
+<rect x="623" y="158" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="623" y="158" width="68.8" height="10" rx="3" fill="#b4bbff"/>
+<text x="930" y="170" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">2,168</text>
+<text x="28" y="206" fill="#e6ecf8" font-size="19" font-weight="450">Sonda</text>
+<rect x="269" y="194" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="269" y="194" width="191.6" height="10" rx="3" fill="#b4bbff"/>
+<text x="576" y="206" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">431.6</text>
+<rect x="623" y="194" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="623" y="194" width="207" height="10" rx="3" fill="#b4bbff"/>
+<text x="930" y="206" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">6,526</text>
+<text x="28" y="265" fill="#f8faff" font-size="22" font-weight="700">Excalidraw</text>
+<text x="154" y="265" fill="#b3c2d9" font-size="17" font-weight="400">65 个分块</text>
+<text x="269" y="265" fill="#b3c2d9" font-size="18" font-weight="600">峰值提交内存 (MiB)</text>
+<text x="623" y="265" fill="#b3c2d9" font-size="18" font-weight="600">耗时 (ms)</text>
+<text x="28" y="302" fill="#5ce4cc" font-size="19" font-weight="700">Blood SMAP</text>
+<rect x="269" y="290" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="269" y="290" width="17.4" height="10" rx="3" fill="#5ce4cc"/>
+<text x="576" y="302" fill="#5ce4cc" font-size="20" font-weight="700" text-anchor="end">39.2</text>
+<rect x="623" y="290" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="623" y="290" width="15.7" height="10" rx="3" fill="#5ce4cc"/>
+<text x="930" y="302" fill="#5ce4cc" font-size="20" font-weight="700" text-anchor="end">496</text>
+<text x="28" y="338" fill="#e6ecf8" font-size="19" font-weight="450">source-map-explorer</text>
+<rect x="269" y="326" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="269" y="326" width="94.9" height="10" rx="3" fill="#b4bbff"/>
+<text x="576" y="338" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">213.7</text>
+<rect x="623" y="326" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="623" y="326" width="23.4" height="10" rx="3" fill="#b4bbff"/>
+<text x="930" y="338" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">738</text>
+<text x="28" y="374" fill="#e6ecf8" font-size="19" font-weight="450">Sonda</text>
+<rect x="269" y="362" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="269" y="362" width="119.8" height="10" rx="3" fill="#b4bbff"/>
+<text x="576" y="374" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">269.8</text>
+<rect x="623" y="362" width="222" height="10" rx="3" fill="#263650"/>
+<rect x="623" y="362" width="24.3" height="10" rx="3" fill="#b4bbff"/>
+<text x="930" y="374" fill="#e6ecf8" font-size="20" font-weight="500" text-anchor="end">768</text>
+</g>
+</svg>

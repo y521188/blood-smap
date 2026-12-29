@@ -1,0 +1,496 @@
+{
+  "versions": {
+    "source-map-explorer": "2.5.3",
+    "sonda": "0.15.0",
+    "blood-smap": "0.4.1"
+  },
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "node": "v24.15.0",
+  "cases": {
+    "bab40-basic": {
+      "median": {
+        "blood-smap": {
+          "ms": 572.44,
+          "commit_mib": 81.3
+        },
+        "sonda": {
+          "ms": 6526.18,
+          "commit_mib": 431.56
+        },
+        "source-map-explorer": {
+          "ms": 2168.41,
+          "commit_mib": 461.92
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 1179.16,
+          "commit_mib": 80.93,
+          "json_bytes": 467676
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 8282.31,
+          "commit_mib": 431.64,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 1,
+          "tool": "source-map-explorer",
+          "ms": 2924.94,
+          "commit_mib": 461.94,
+          "json_bytes": 325422
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 713.42,
+          "commit_mib": 80.84,
+          "json_bytes": 467676
+        },
+        {
+          "round": 2,
+          "tool": "source-map-explorer",
+          "ms": 2469.27,
+          "commit_mib": 461.9,
+          "json_bytes": 325422
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 7590.57,
+          "commit_mib": 431.68,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 6684.83,
+          "commit_mib": 431.47,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 678.01,
+          "commit_mib": 81.58,
+          "json_bytes": 467676
+        },
+        {
+          "round": 3,
+          "tool": "source-map-explorer",
+          "ms": 2985.26,
+          "commit_mib": 461.49,
+          "json_bytes": 325422
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 6367.53,
+          "commit_mib": 431.78,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 4,
+          "tool": "source-map-explorer",
+          "ms": 1867.56,
+          "commit_mib": 461.92,
+          "json_bytes": 325422
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 420.29,
+          "commit_mib": 81.91,
+          "json_bytes": 467676
+        },
+        {
+          "round": 5,
+          "tool": "source-map-explorer",
+          "ms": 1793.68,
+          "commit_mib": 461.91,
+          "json_bytes": 325422
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 466.87,
+          "commit_mib": 82.01,
+          "json_bytes": 467676
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 5143.92,
+          "commit_mib": 431.33,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 6,
+          "tool": "source-map-explorer",
+          "ms": 1649.64,
+          "commit_mib": 462.12,
+          "json_bytes": 325422
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 4785.5,
+          "commit_mib": 431.45,
+          "json_bytes": 1240275
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 362.14,
+          "commit_mib": 81.02,
+          "json_bytes": 467676
+        }
+      ]
+    },
+    "draw1-basic": {
+      "median": {
+        "blood-smap": {
+          "ms": 496.19,
+          "commit_mib": 39.22
+        },
+        "sonda": {
+          "ms": 767.51,
+          "commit_mib": 269.78
+        },
+        "source-map-explorer": {
+          "ms": 738.28,
+          "commit_mib": 213.69
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 3331.54,
+          "commit_mib": 39.18,
+          "json_bytes": 77640
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 761.97,
+          "commit_mib": 270.6,
+          "json_bytes": 190950
+        },
+        {
+          "round": 1,
+          "tool": "source-map-explorer",
+          "ms": 771.67,
+          "commit_mib": 213.55,
+          "json_bytes": 57706
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 457.75,
+          "commit_mib": 39.21,
+          "json_bytes": 77640
+        },
+        {
+          "round": 2,
+          "tool": "source-map-explorer",
+          "ms": 703.61,
+          "commit_mib": 213.05,
+          "json_bytes": 57706
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 673.15,
+          "commit_mib": 270.53,
+          "json_bytes": 190950
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 773.06,
+          "commit_mib": 266.59,
+          "json_bytes": 190950
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 504.25,
+          "commit_mib": 39.07,
+          "json_bytes": 77640
+        },
+        {
+          "round": 3,
+          "tool": "source-map-explorer",
+          "ms": 704.89,
+          "commit_mib": 215.65,
+          "json_bytes": 57706
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 758.9,
+          "commit_mib": 269.75,
+          "json_bytes": 190950
+        },
+        {
+          "round": 4,
+          "tool": "source-map-explorer",
+          "ms": 702.3,
+          "commit_mib": 215.09,
+          "json_bytes": 57706
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 482.21,
+          "commit_mib": 39.22,
+          "json_bytes": 77640
+        },
+        {
+          "round": 5,
+          "tool": "source-map-explorer",
+          "ms": 806.24,
+          "commit_mib": 213.82,
+          "json_bytes": 57706
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 488.13,
+          "commit_mib": 39.36,
+          "json_bytes": 77640
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 883.82,
+          "commit_mib": 269.82,
+          "json_bytes": 190950
+        },
+        {
+          "round": 6,
+          "tool": "source-map-explorer",
+          "ms": 920.81,
+          "commit_mib": 198.02,
+          "json_bytes": 57706
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 1053.37,
+          "commit_mib": 268.95,
+          "json_bytes": 190950
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 572.68,
+          "commit_mib": 39.61,
+          "json_bytes": 77640
+        }
+      ]
+    },
+    "bab40-detail": {
+      "median": {
+        "blood-smap": {
+          "ms": 1092.24,
+          "commit_mib": 243.96
+        },
+        "sonda": {
+          "ms": 5926.91,
+          "commit_mib": 693.07
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 1092.99,
+          "commit_mib": 243.84,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 6633.2,
+          "commit_mib": 693.83,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 5854.48,
+          "commit_mib": 691.66,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 1062.34,
+          "commit_mib": 243.95,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 1082.86,
+          "commit_mib": 243.98,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 5607.48,
+          "commit_mib": 692.31,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 5974.56,
+          "commit_mib": 694.21,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 1091.5,
+          "commit_mib": 244.23,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 1153.63,
+          "commit_mib": 243.87,
+          "json_bytes": 25610126
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 6814.45,
+          "commit_mib": 692.21,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 5879.26,
+          "commit_mib": 695.38,
+          "json_bytes": 47997546
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 1136.54,
+          "commit_mib": 244.32,
+          "json_bytes": 25610126
+        }
+      ]
+    },
+    "draw1-detail": {
+      "median": {
+        "blood-smap": {
+          "ms": 809.88,
+          "commit_mib": 138.72
+        },
+        "sonda": {
+          "ms": 1389.78,
+          "commit_mib": 327.97
+        }
+      },
+      "runs": [
+        {
+          "round": 1,
+          "tool": "blood-smap",
+          "ms": 803.5,
+          "commit_mib": 139.52,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 1,
+          "tool": "sonda",
+          "ms": 1261.93,
+          "commit_mib": 328.41,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 2,
+          "tool": "sonda",
+          "ms": 1313.6,
+          "commit_mib": 329.16,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 2,
+          "tool": "blood-smap",
+          "ms": 780.63,
+          "commit_mib": 138.48,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 3,
+          "tool": "blood-smap",
+          "ms": 824.01,
+          "commit_mib": 138.69,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 3,
+          "tool": "sonda",
+          "ms": 1731.77,
+          "commit_mib": 325.86,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 4,
+          "tool": "sonda",
+          "ms": 1387.49,
+          "commit_mib": 328.68,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 4,
+          "tool": "blood-smap",
+          "ms": 803.9,
+          "commit_mib": 138.03,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 5,
+          "tool": "blood-smap",
+          "ms": 815.86,
+          "commit_mib": 138.89,
+          "json_bytes": 6230743
+        },
+        {
+          "round": 5,
+          "tool": "sonda",
+          "ms": 1620.59,
+          "commit_mib": 327.38,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 6,
+          "tool": "sonda",
+          "ms": 1392.08,
+          "commit_mib": 327.53,
+          "json_bytes": 11247825
+        },
+        {
+          "round": 6,
+          "tool": "blood-smap",
+          "ms": 924.75,
+          "commit_mib": 138.76,
+          "json_bytes": 6230743
+        }
+      ]
+    }
+  }
+}

@@ -1,20 +1,34 @@
-# Blood Source Map · 0.4.1
+# Blood SMAP
 
-用两份带 Source Map 的 JS / CSS 构建，查看体积变化、重复依赖和引入链。Node 24，无运行时 npm 依赖。本地试用版，未发布到 npm。包内含 Blood 源码和五个原生程序。Windows x64、Linux x64 和 ARM64、macOS 15+ 的 Apple Silicon 和 Intel 会按平台自动选择。Linux 使用静态 musl。其他架构自动走 Node 可移植实现。可设 `SMAP_BIN` 选择自行编译的兼容引擎。使用 `--portable` 强制走 Node。
+[English](README.md) · [快速试用](#快速试用) · [基准测试](benchmarks/README.md) · [报告示例](#哪些源码让构建变大了) · [Mac 实测](https://github.com/y521188/blood-smap/actions/runs/52473523276)
+
+**这次构建大了多少，哪些源码贡献最大？** Blood SMAP 用 Source Map 对比两份 JS 或 CSS 构建。即使分块文件名变了，也能按源码路径找到增量。结果可在离线树图中查看，也能生成 PR 摘要。运行时无需安装第三方 npm 依赖。
+
+## 两组实测，峰值内存比 source-map-explorer 低约 82%
+
+与 source-map-explorer 相比，Blood SMAP 分析 Babylon.js 的 31.94 MB 映射文件时，**耗时缩短 74%**。分析 Excalidraw 的 65 个分块时，**耗时缩短 33%**。与 Sonda 相比，这两组测试的峰值提交内存分别降低了 **81.2% 和 85.5%**。
+
+[![Blood SMAP、source-map-explorer、Sonda 在 Babylon.js 和 Excalidraw 上的内存和耗时对比，点击查看数据表](docs/benchmarks.zh-CN.svg)](benchmarks/README.md)
+
+在 Windows x64 上生成基础 JSON 报告，每个工具各跑 6 次，取中位数。耗时包含进程启动、读取文件和写入报告，峰值提交内存包含子进程。
+
+[完整数据表](benchmarks/README.md#basic-analysis) · [60 次原始数据](benchmarks/windows-x64.json) · [复现方法](benchmarks/README.md#reproduce-on-windows-x64)
 
 ## 快速试用
 
-克隆仓库后进入项目目录。下面的演示只分析内置文件，生成一个可离线打开的 HTML 和一个适合 PR 的 Markdown。
+安装 Node.js 24 或更高版本后，直接用仓库自带的两份构建试跑。
 
 ```sh
 git clone https://github.com/y521188/blood-smap.git
 cd blood-smap
-node smoke.cjs
-node verify-platform.cjs
-node smap.cjs example/current --before example/base --brotli --sources --html review.html --markdown review.md
+node smap.cjs example/current --before example/base --html review.html --markdown review.md
 ```
 
-也可以下载[本地 npm 包](https://github.com/y521188/blood-smap/raw/main/blood-smap-local-0.4.1.tgz)并装入项目，然后分析自己的 dist。基线目录与当前目录各自包含完整的构建文件及配套 map。
+用浏览器打开 `review.html` 查看树图，或打开 `review.md` 查看适合放进 PR 的变更摘要。
+
+### 检查自己的项目
+
+下载 [0.4.1 离线安装包](https://github.com/y521188/blood-smap/raw/main/blood-smap-local-0.4.1.tgz) 到项目目录。当前构建和基线分别放在 `dist` 和 `baseline`，保留各自的映射文件。下面的命令把允许增长的上限设为 20 KiB。
 
 ```sh
 npm install --save-dev ./blood-smap-local-0.4.1.tgz
@@ -27,6 +41,31 @@ npx --no-install smap dist --before baseline --require-maps --json review.json -
 - `--gzip`、`--brotli`、`--zstd` 分别启用 gzip 6、Brotli 质量 4、Zstandard 3。整包数字是各产物分别压缩后的总和。分来源单独压缩只用来排序。加总这些来源无法预测下载体积或删除模块后的节省量。
 - `--coverage chrome.json` 使用 Chrome DevTools 或 V8 采样。运行覆盖率只覆盖实际采样过的代码。没有提供覆盖率时，报告不会断言代码已执行。
 - `--strict` 根据可用的 sourcesContent 检查原始行列。若要核对产物与映射是否属于指定构建，可分别提供 `--manifest`、`--before-manifest`。格式为以相对文件路径为键、SHA-256 十六进制摘要为值的 JSON 对象。
+
+## 哪些源码让构建变大了
+
+Excalidraw 从 0.18.0 升级到 0.18.1，开发构建中出现了 3 个新的分块文件名。把 65 个分块按源码对齐后，只有两个文件的体积变了。
+
+| 源码 | 对应的 JS 增量 |
+| --- | ---: |
+| `components/App.tsx` | +5 B |
+| `components/TTDDialog/common.ts` | +5 B |
+| **合计** | **+10 B** |
+
+Babylon.js 从 9.39.0 升级到 9.40.0，构建增长了 **34,646 字节**。在离线报告中点击树图区块，可逐层查看目录和文件的贡献。
+
+![Babylon.js 9.40.0 的离线树图及其相对 9.39.0 的体积变化](docs/treemap.png)
+
+## 开启源码预览和 gzip 后的性能
+
+两个工具都开启深层映射、源码预览和 gzip。每格为**耗时 / 峰值提交内存**。在 65 个分块上，Blood SMAP 的峰值内存仍比 Sonda 低 **58%**。
+
+| 输入 | Blood SMAP 0.4.1 | Sonda 0.15.0 |
+| --- | ---: | ---: |
+| Babylon.js 9.40.0 | **1,092 毫秒 / 244 MiB** | 5,927 毫秒 / 693 MiB |
+| Excalidraw 0.18.1 | **810 毫秒 / 139 MiB** | 1,390 毫秒 / 328 MiB |
+
+基础模式下，Blood SMAP 与 source-map-explorer 2.5.3 逐来源字节数一致。Sonda 的换行归属不同，详细报告还包含更多映射数据。这里计量生成整份报告的成本，单次耗时会随机器负载波动。[查看测试口径](benchmarks/README.md#inputs-and-correctness)。
 
 ## 从体积定位到源码
 
@@ -70,6 +109,8 @@ export default { plugins: [rollupGraph()] };
 
 ## 核心与平台
 
+0.4.1 附带 Blood 源码和五个原生程序，尚未发布到 npm。Windows x64、Linux x64 和 ARM64、macOS 15+ 的 Apple Silicon 和 Intel 会按平台自动选择。Linux 使用静态 musl。其他架构自动使用 Node 可移植版。可用 `--portable` 强制走 Node，或用 `SMAP_BIN` 指定自行编译的兼容引擎。
+
 默认模式只请求来源字节数。压缩或覆盖率需要生成代码的区间。深层追踪与源码行展示按需解析完整 map。报告的 engine 字段标识实际使用的引擎。使用 `--require-native` 可要求必须使用原生引擎，缺少原生文件将终止。Windows 与 Linux x64 已运行验证，Linux ARM64 通过 QEMU 验证。[GitHub Actions](https://github.com/y521188/blood-smap/actions/workflows/native.yml) 在两种 Mac 上安装压缩包并强制启用原生引擎，对照 Node 版检查 65 个分块的完整结果。Apple Silicon 为 ad-hoc 签名，未公证。macOS 和 Linux 建议优先安装 .tgz 包以保留可执行权限。
 
 0.4.1 已通过 [macOS 15.8.3 双架构测试](https://github.com/y521188/blood-smap/actions/runs/52473523276)。测试使用 Node 24.24.0，离线安装压缩包并校验原生程序。Excalidraw 0.18.1 的 65 个分块、395 个来源在两种架构上的完整输出都与可移植版一致。
@@ -100,3 +141,7 @@ python3 cross.py darwin-arm64 darwin-x64
 python3 verify-binaries.py
 node verify-platform.cjs
 ```
+
+## 分享实测结果
+
+如果 SMAP 帮你定位了构建体积增长的原因，欢迎给[项目点个 Star](https://github.com/y521188/blood-smap)。如果遇到耗时异常或字节归属差异，也欢迎带上可公开的样例、运行命令和 Node 版本[提交问题](https://github.com/y521188/blood-smap/issues/new)。请勿上传私有项目的 Source Map。
